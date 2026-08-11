@@ -4,9 +4,48 @@ A live, QR-joined pub-style quiz for the office. One big screen runs the game; e
 plays on their own phone. 24 questions across 4 rounds, 30 seconds each, and the
 leaderboard rewards whoever answers correctly *fastest*.
 
+## Start the relay first
+
+The quiz needs a small relay process. It also serves the quiz pages, so one command
+gets you everything. From this folder, once:
+
+```bash
+npm install
+```
+
+Then on the day:
+
+```bash
+npm start
+```
+
+It prints two addresses — the host screen for the laptop, and the phone address on your
+WiFi. Leave the terminal open for the whole event.
+
+> **Why a relay at all?** The first build connected phones straight to the host browser
+> peer-to-peer (WebRTC). It failed for a lot of people: a direct connection can't be
+> established through carrier-grade NAT (most Indian mobile data) or a restrictive office
+> network, and the only fix for that is a TURN relay, which no free service reliably
+> provides. Symptom was a phone stuck on "looking for room" — working for some users,
+> hanging for others. A plain WebSocket goes wherever HTTPS goes, so this is now solid.
+
+### Two ways to run it
+
+**A · Laptop only (no accounts, no internet needed).** `npm start` on the host laptop.
+Phones join the printed `http://<laptop-ip>:3000/` address. Everyone must be on the
+**same WiFi**, and the WiFi must not have client isolation enabled. Simplest and fastest
+to set up — and it keeps working even if the office internet dies.
+
+**B · Deployed relay (works on mobile data, from anywhere).** Push this folder to
+Railway / Render / Fly. They auto-detect `package.json` and run `npm start`; set no
+config beyond letting them assign `PORT`. Then either use the deployed URL directly, or
+keep serving the pages from GitHub Pages and point them at the relay by setting
+`window.QUIZ_SERVER` in `js/config.js` (or appending `?srv=https://your-relay` to the
+links). `GET /healthz` returns a JSON heartbeat for uptime checks.
+
 ## Running it on the day
 
-1. Open **`host.html`** on the laptop driving the projector/TV. Press **F** for fullscreen.
+1. Open **`host.html`** at the address `npm start` printed. Press **F** for fullscreen.
 2. A room code and QR appear. People scan it (phone camera app is enough — no app install),
    type a name, and land in the lobby. The lobby shows a live count as they join.
 3. When the room has settled, hit **Start the quiz**.
@@ -38,17 +77,20 @@ The two buttons at bottom-right do the same as `Space` and `←`.
 
 ## How it works (and what can go wrong)
 
-The host tab *is* the server. Phones connect straight to it over WebRTC using PeerJS's
-free public signalling relay.
+The host tab is still the only authority on scores. The relay is deliberately dumb — it
+forwards messages between the host tab and the phones in a room and knows nothing about
+the rules, the questions or the scores.
 
-- **Everyone does NOT need to be on the same WiFi.** Phones on mobile data work fine.
-  All that's needed is an internet connection on each device. Same WiFi is a small bonus —
-  the data then hops over the LAN, so answer timing is a touch tighter.
-- **PeerJS and QR libraries are vendored locally** (`js/peerjs.min.js`, `js/qrcode.min.js`)
-  so a blocked CDN can't kill the event. Only the signalling handshake needs the internet.
+- **Which network do phones need?** In laptop mode (A), the same WiFi as the laptop. In
+  deployed mode (B), anything with internet, including mobile data.
+- **The QR library is vendored locally** (`js/qrcode.min.js`) so a blocked CDN can't kill
+  the event.
 - **If the host tab crashes or gets closed**, just reopen `host.html`. Every score and the
   room code are mirrored to `localStorage` after each answer, so it comes back on the
   leaderboard where you left off and phones reconnect on their own.
+- **If the relay process dies**, restart it. Host and phones reconnect by themselves and
+  the game continues — scores live in the host tab, not in the relay. Verified by killing
+  it mid-question.
 - **If a phone drops** (screen lock, tunnel, browser kill), it reconnects and keeps its
   score — identity is a stable id in the phone's `localStorage`, not the connection.
 - **Late joiners** are welcome any time; they start from 0 and get the live question at once.
@@ -81,26 +123,32 @@ Everything lives in **`js/questions.js`** — four sections, six questions each.
 ## Files
 
 ```
-index.html      player app (phones) — reads ?r=ROOMCODE
-host.html       big-screen host app
-css/quiz.css    all styling, both apps
-js/questions.js the question bank
-js/host.js      game state machine + scoring (authoritative)
-js/player.js    thin phone client
-js/peerjs.min.js, js/qrcode.min.js   vendored, no CDN needed
+index.html        player app (phones) — reads ?r=ROOMCODE
+host.html         big-screen host app
+css/quiz.css      all styling, both apps
+js/questions.js   the question bank
+js/host.js        game state machine + scoring (authoritative)
+js/player.js      thin phone client
+js/net.js         WebSocket transport, shared by both
+js/config.js      where the relay lives (blank = same origin)
+js/qrcode.min.js  vendored, no CDN needed
+server/server.js  relay + static file server
 ```
 
-Pure static — no build step, no backend, no accounts.
+No build step. One small Node process, no database, no accounts.
 
 ## Troubleshooting on the day
 
 - **Read the status line under the join button** — it names the exact stage that's failing:
-  - *"reaching the quiz relay…"* stuck → the phone can't reach the signalling relay.
-    Try mobile data instead of office WiFi; a restrictive network can block it.
-  - *"relay up — looking for room XXXX…"* / *"room XXXX isn't open yet"* → the relay is fine,
-    but no host is answering on that code. Check `host.html` is open and the code matches.
-  - *"network trouble (type)"* → the bracketed word is the underlying PeerJS error; quote it.
-  Either way, you can still type a name and tap *I'm in* — it queues.
+  - *"connecting to the quiz relay…"* stuck → the phone can't reach the relay at all. In
+    laptop mode, check the phone is on the same WiFi and the address matches what
+    `npm start` printed.
+  - *"waiting for the host screen to open room XXXX"* → relay is fine, the host tab isn't
+    open on that code.
+  - *"This page is on GitHub Pages…"* → the pages are served from somewhere that can't run
+    a relay and none is configured. See deployment option B.
+  Either way, you can still type a name and tap *I'm in* — it queues and goes through.
+- **Watch the relay's terminal** — it logs every join and drop with a room and client id.
 - **Nobody can join** — check the host's top-right chip says `ROOM XXXX LIVE` in green.
   If it says the relay dropped, it's retrying; a host reload is safe (scores survive).
 - **A score looks wrong** — open the host's browser console and run `__azaadi.dump()`

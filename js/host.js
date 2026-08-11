@@ -31,7 +31,7 @@
 
   /* ---------- state ---------- */
   var players = Object.create(null);   // uid -> player
-  var conns = Object.create(null);     // peerId -> conn
+  var conns = Object.create(null);     // relay client id -> { id, open }
   var phase = "lobby";
   var cursor = -1;                     // index into FLAT
   var pendingSection = 0;
@@ -50,8 +50,7 @@
     return s;
   }
 
-  var peer = null;
-  var attempts = 0;
+  var link = null;                   // relay connection (see js/net.js)
 
   /* ===========================================================
      Crash recovery. The host tab is the only place scores live,
@@ -104,7 +103,7 @@
         players[s.uid] = {
           uid: s.uid, name: s.name, pts: s.pts || 0, correct: s.correct || 0,
           streak: s.streak || 0, best: s.best || 0, answers: s.answers || {},
-          joinedAt: s.joinedAt || Date.now(), peerId: null
+          joinedAt: s.joinedAt || Date.now(), cid: null
         };
       });
       cursor = typeof saved.cursor === "number" ? saved.cursor : -1;
@@ -124,42 +123,45 @@
   }
 
   function openPeer() {
-    if (peer) { try { peer.destroy(); } catch (e) {} }
-    peer = new Peer("bpiq" + roomCode, { debug: 1 });
+    var bad = QuizNet.misconfigured();
+    if (bad) { conn(false, "relay not configured"); alertConfig(bad); return; }
 
-    peer.on("open", function () {
-      conn(true, "room " + roomCode + " live");
-      paintRoom();
-    });
-
-    peer.on("connection", function (c) {
-      conns[c.peer] = c;
-      c.on("data", function (m) { onMessage(c, m); });
-      c.on("close", function () { delete conns[c.peer]; markOffline(c.peer); });
-      c.on("error", function () {});
-      c.on("open", function () { send(c, { t: "hello", room: roomCode }); });
-    });
-
-    peer.on("error", function (err) {
-      if (err && err.type === "unavailable-id" && attempts < 6) {
-        attempts++;
-        roomCode = makeCode();
-        persist();
-        return openPeer();
+    link = QuizNet.openHost(roomCode, {
+      onReady: function (info) {
+        conn(true, "room " + roomCode + " live");
+        paintRoom();
+        /* The relay is authoritative about who is connected right now.
+           Rebuild from its list rather than merging, so sockets from
+           before a relay restart don't linger and count as present. */
+        Object.keys(conns).forEach(function (k) { delete conns[k]; });
+        (info.players || []).forEach(function (id) { conns[id] = { id: id, open: true }; });
+        if (phase === "lobby") paintLobby();
+        else if (phase === "question") paintAnsweredCount();
+      },
+      onStatus: function (state, txt) { if (state !== "ok") conn(false, txt); },
+      onDown: function () { conn(false, "relay dropped — reconnecting"); },
+      onPeerOpen: function (id) {
+        conns[id] = { id: id, open: true };
+        send(conns[id], { t: "hello", room: roomCode });
+      },
+      onPeerClose: function (id) {
+        delete conns[id];
+        markOffline();
+      },
+      onMsg: function (data, from) {
+        if (!conns[from]) conns[from] = { id: from, open: true };
+        onMessage(conns[from], data);
       }
-      if (err && (err.type === "network" || err.type === "server-error" || err.type === "socket-error")) {
-        conn(false, "relay dropped — retrying");
-        setTimeout(openPeer, 2500);
-        return;
-      }
-      if (err && err.type === "peer-unavailable") return; // a phone went away, harmless
-      conn(false, (err && err.type) || "connection error");
     });
+  }
 
-    peer.on("disconnected", function () {
-      conn(false, "reconnecting…");
-      try { peer.reconnect(); } catch (e) { setTimeout(openPeer, 2000); }
-    });
+  function alertConfig(msg) {
+    var box = $("qrBox");
+    if (box) {
+      box.innerHTML = '<div style="color:#7a0016;font-weight:800;font-size:13px;' +
+        'line-height:1.5;padding:14px;text-align:left">' + esc(msg) + "</div>";
+    }
+    $("footNote").textContent = "Relay not configured — see README.";
   }
 
   function conn(ok, txt) {
@@ -167,22 +169,22 @@
     $("connTxt").textContent = txt;
   }
 
-  function send(c, obj) { try { c.send(obj); } catch (e) {} }
+  function send(c, obj) { if (c && link) link.to(c.id, obj); }
 
   function broadcast(obj) {
-    Object.keys(conns).forEach(function (pid) { send(conns[pid], obj); });
+    if (link) link.broadcast(obj);
   }
 
   function toPlayer(p, obj) {
-    var c = conns[p.peerId];
+    var c = conns[p.cid];
     if (c) send(c, obj);
   }
 
-  /* A player is "online" iff their latest peer connection is still open.
-     Deriving it instead of storing a flag avoids a race where a stale
-     close event (a phone refreshing) lands after the fresh rejoin. */
+  /* A player is "online" iff the relay still has their socket. Deriving
+     it instead of storing a flag avoids a race where a stale close event
+     (a phone refreshing) lands after the fresh rejoin. */
   function isOnline(p) {
-    var c = conns[p.peerId];
+    var c = conns[p.cid];
     return !!(c && c.open);
   }
 
@@ -196,17 +198,17 @@
     if (!m || !m.t) return;
 
     if (m.t === "join") {
-      var uid = String(m.uid || c.peer).slice(0, 60);
+      var uid = String(m.uid || c.id).slice(0, 60);
       var name = uniqueName(cleanName(m.name), uid);
       var p = players[uid];
       if (!p) {
         p = players[uid] = {
           uid: uid, name: name, pts: 0, correct: 0, streak: 0, best: 0,
-          answers: {}, joinedAt: Date.now(), peerId: c.peer
+          answers: {}, joinedAt: Date.now(), cid: c.id
         };
       } else {
         p.name = name || p.name;
-        p.peerId = c.peer;
+        p.cid = c.id;
       }
       send(c, { t: "joined", name: p.name, pts: p.pts, total: FLAT.length });
       persist();
@@ -216,8 +218,12 @@
     }
 
     if (m.t === "answer") {
-      var pl = findByPeer(c.peer);
-      if (!pl || !accepting) return;
+      var pl = findByCid(c.id);
+      /* A tap from a socket we don't recognise means this phone's record
+         points at a dead connection (it reconnected without us seeing the
+         re-join). Ask it to identify itself instead of eating the answer. */
+      if (!pl) { send(c, { t: "rejoin" }); return; }
+      if (!accepting) return;
       if (cursor < 0 || m.n !== FLAT[cursor].n) return;    // stale question
       if (pl.answers[m.n] !== undefined) return;            // already locked in
 
@@ -237,9 +243,9 @@
     }
   }
 
-  function findByPeer(peerId) {
+  function findByCid(cid) {
     var k = Object.keys(players);
-    for (var i = 0; i < k.length; i++) if (players[k[i]].peerId === peerId) return players[k[i]];
+    for (var i = 0; i < k.length; i++) if (players[k[i]].cid === cid) return players[k[i]];
     return null;
   }
 
@@ -654,7 +660,7 @@
         players: Object.keys(players).map(function (k) {
           var p = players[k];
           return {
-            name: p.name, uid: p.uid, peerId: p.peerId, online: isOnline(p),
+            name: p.name, uid: p.uid, cid: p.cid, online: isOnline(p),
             pts: p.pts, correct: p.correct, answers: Object.keys(p.answers).length
           };
         })

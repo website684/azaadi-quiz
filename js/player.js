@@ -25,10 +25,9 @@
 
   var room = (new URLSearchParams(location.search).get("r") || "").toUpperCase().trim();
   var myName = localStorage.getItem("azaadi.name") || "";
-  var peer = null, conn = null, joined = false, gen = 0;
-  var linked = false;      // is the data channel to the host actually open?
+  var link = null, joined = false;
+  var linked = false;      // relay reachable and host present
   var wantsIn = false;     // name entered, waiting for the link to send it
-  var openTimer = null;    // watchdog for a relay that never answers
   var current = null, locked = null, tick = null;
   var retryTimer = null, retries = 0;
 
@@ -51,7 +50,7 @@
     $("nameIn").addEventListener("keydown", function (e) { if (e.key === "Enter") doJoin(); });
   }
 
-  $("btnRetry").addEventListener("click", function () { retries = 0; connect(); });
+  $("btnRetry").addEventListener("click", function () { retries = 0; if (link) link.reconnect(); else connect(); });
 
   /* Typing a name must never depend on the network. The name is stored
      and queued; it goes out the instant the link opens. */
@@ -62,14 +61,14 @@
     localStorage.setItem("azaadi.name", n);
     wantsIn = true;
 
-    if (conn && conn.open) { flushJoin(); return; }
+    if (linked) { flushJoin(); return; }
     status("wait", "got your name — joining the moment the link is up…");
-    if (!linked) connect();          // nudge a stalled attempt
+    connect();                       // nudge a stalled attempt
   }
 
   function flushJoin() {
-    if (!conn || !conn.open) return;
-    try { conn.send({ t: "join", uid: uid, name: myName }); } catch (e) {}
+    if (!link || !link.isUp()) return;
+    link.send({ t: "join", uid: uid, name: myName });
   }
 
   /* state: "ok" | "wait" | "err" — the dot colour only; the button
@@ -80,89 +79,48 @@
   }
 
   /* ===========================================================
-     Networking
+     Networking — one WebSocket to the relay (js/net.js)
      =========================================================== */
   function connect() {
-    clearTimeout(retryTimer);
-    clearTimeout(openTimer);
-    linked = false;
-    if (peer) { try { peer.destroy(); } catch (e) {} }
-    if (!joined) status("wait", "reaching the quiz relay…");
-    else $("lostStat").textContent = "reconnecting…";
+    if (link) { link.reconnect(); return; }
 
-    /* Every attempt gets a generation number. Destroying the previous
-       peer fires its own close/disconnect events moments later, and
-       without this guard those stale events would tear down the
-       connection we just built — reconnects then flap forever. */
-    var myGen = ++gen;
-    var mine = function (fn) {
-      return function () { if (myGen === gen) fn.apply(null, arguments); };
-    };
+    link = QuizNet.openPlayer(room, {
+      onStatus: function (state, txt) {
+        if (!joined) status(state, txt);
+        else if (state !== "ok") $("lostStat").textContent = txt;
+      },
 
-    // If the relay never answers, rebuild rather than hang on "reaching…".
-    openTimer = setTimeout(mine(function () {
-      if (!linked) {
-        if (!joined) status("err", "relay is slow to answer — retrying…");
-        connect();
-      }
-    }), Math.min(9000 + retries * 2500, 20000));
-
-    peer = new Peer(null, { debug: 1 });
-
-    peer.on("open", mine(function () {
-      if (!joined) status("wait", "relay up — looking for room " + room + "…");
-      conn = peer.connect("bpiq" + room, { reliable: true });
-
-      conn.on("open", mine(function () {
-        clearTimeout(openTimer);
+      onReady: function (info) {
         linked = true;
         retries = 0;
-        // Re-join silently after a drop; the host restores our score by uid.
+        if (info.hostPresent) {
+          if (joined || wantsIn || myName) flushJoin();
+          if (!joined) status("ok", "connected to room " + room + " — enter your name");
+        } else {
+          if (!joined) status("wait", "waiting for the host screen to open room " + room + "…");
+        }
+      },
+
+      // The host screen came online after us — send the queued name now.
+      onHostHere: function () {
+        linked = true;
         if (joined || wantsIn || myName) flushJoin();
         if (!joined) status("ok", "connected to room " + room + " — enter your name");
-      }));
+      },
 
-      conn.on("data", mine(onMessage));
+      onHostGone: function () {
+        if (!joined) status("wait", "host screen closed — waiting for it to come back…");
+        else dropped("the host screen went offline");
+      },
 
-      conn.on("close", mine(function () {
+      onDown: function () {
         linked = false;
-        dropped("the link to the host dropped");
-        scheduleRetry();
-      }));
-      conn.on("error", mine(function () {
-        linked = false;
-        dropped("connection error");
-        scheduleRetry();
-      }));
-    }));
+        if (!joined) status("wait", "reconnecting to the relay…");
+        else dropped("connection to the relay dropped");
+      },
 
-    peer.on("error", mine(function (err) {
-      var t = (err && err.type) || "error";
-      linked = false;
-      if (t === "peer-unavailable") {
-        if (!joined) status("err", "room " + room + " isn't open yet — retrying…");
-        else dropped("host screen went offline");
-        return scheduleRetry();
-      }
-      if (!joined) status("err", "network trouble (" + t + ") — retrying…");
-      else dropped("network trouble (" + t + ")");
-      scheduleRetry();
-    }));
-
-    /* The relay routinely drops idle signalling sockets. Reconnect the SAME
-       peer — tearing it down and rebuilding restarted the whole handshake
-       and could flap forever without ever settling. */
-    peer.on("disconnected", mine(function () {
-      if (!joined) status("wait", "relay reconnecting…");
-      try { peer.reconnect(); } catch (e) { scheduleRetry(); }
-    }));
-  }
-
-  function scheduleRetry() {
-    clearTimeout(retryTimer);
-    retries++;
-    // back off gently, but never stop trying — the host may just be reloading
-    retryTimer = setTimeout(connect, Math.min(1000 + 700 * retries, 5000));
+      onMsg: function (data) { onMessage(data); }
+    });
   }
 
   function dropped(msg) {
@@ -183,6 +141,8 @@
       if (!joined) status("ok", "connected to room " + m.room + " — enter your name");
       return;
     }
+
+
 
     if (m.t === "joined") {
       joined = true;
@@ -219,6 +179,9 @@
       $("pqHint").textContent = "Locked in at " + (m.ms / 1000).toFixed(1) + "s. Sit tight.";
       return;
     }
+
+    // The host doesn't recognise our socket — identify ourselves again.
+    if (m.t === "rejoin") { flushJoin(); return; }
 
     if (m.t === "reveal") { renderReveal(m); return; }
     if (m.t === "board") { renderBoard(m); return; }
@@ -262,7 +225,7 @@
     locked = k;
     lockUI(k);
     if (navigator.vibrate) try { navigator.vibrate(18); } catch (e) {}
-    if (conn && conn.open) conn.send({ t: "answer", n: current.n, pick: k });
+    if (link) link.send({ t: "answer", n: current.n, pick: k });
     $("pqHint").textContent = "Answer sent. Locked.";
   }
 
@@ -368,6 +331,6 @@
 
   /* keep the socket warm when a phone screen sleeps */
   document.addEventListener("visibilitychange", function () {
-    if (!document.hidden && joined && (!conn || !conn.open)) connect();
+    if (!document.hidden && joined && link && !link.isUp()) link.reconnect();
   });
 })();
