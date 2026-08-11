@@ -1,0 +1,662 @@
+/* ===========================================================
+   Azaadi Quiz — HOST (big screen). Authoritative game server.
+   The host tab owns all state; phones are thin clients over
+   WebRTC (PeerJS). Answer times are stamped on receipt here,
+   so nobody's phone clock can cheat the leaderboard.
+   =========================================================== */
+(function () {
+  "use strict";
+
+  var Q = window.QUIZ;
+  var DUR = Q.secondsPerQuestion * 1000;
+  var BASE = 1000;      // points for a correct answer
+  var SPEED = 1000;     // additional points, decaying to 0 across the timer
+  var KEYS = ["A", "B", "C", "D"];
+  var ALPHA = "23456789ABCDEFGHJKLMNPQRSTUVWXYZ";
+
+  /* ---------- flatten the question bank ---------- */
+  var FLAT = [];
+  Q.sections.forEach(function (sec, si) {
+    sec.questions.forEach(function (q, qi) {
+      FLAT.push({ si: si, qi: qi, sec: sec, q: q, n: FLAT.length });
+    });
+  });
+
+  /* ---------- DOM ---------- */
+  var $ = function (id) { return document.getElementById(id); };
+  var screens = {
+    lobby: $("scLobby"), section: $("scSection"), question: $("scQuestion"),
+    board: $("scBoard"), podium: $("scPodium")
+  };
+
+  /* ---------- state ---------- */
+  var players = Object.create(null);   // uid -> player
+  var conns = Object.create(null);     // peerId -> conn
+  var phase = "lobby";
+  var cursor = -1;                     // index into FLAT
+  var pendingSection = 0;
+  var openAt = 0;
+  var accepting = false;
+  var ticker = null;
+  var roomCode = null;
+  var lastBoard = null;              // last standings payload, for reconnects
+
+  /* ===========================================================
+     Networking
+     =========================================================== */
+  function makeCode() {
+    var s = "";
+    for (var i = 0; i < 4; i++) s += ALPHA[Math.floor(Math.random() * ALPHA.length)];
+    return s;
+  }
+
+  var peer = null;
+  var attempts = 0;
+
+  /* ===========================================================
+     Crash recovery. The host tab is the only place scores live,
+     so every scoring event is mirrored to localStorage. If the
+     tab is closed, reloaded or crashes mid-event, reopening it
+     restores the same room code and every score — phones
+     reconnect on their own and carry on.
+     Start a genuinely new game with host.html?new=1
+     =========================================================== */
+  var SAVE = "azaadi.host.v1";
+
+  function persist() {
+    try {
+      localStorage.setItem(SAVE, JSON.stringify({
+        room: roomCode, cursor: cursor, pendingSection: pendingSection,
+        savedAt: Date.now(),
+        players: Object.keys(players).map(function (k) {
+          var p = players[k];
+          return {
+            uid: p.uid, name: p.name, pts: p.pts, correct: p.correct,
+            streak: p.streak, best: p.best, answers: p.answers, joinedAt: p.joinedAt
+          };
+        })
+      }));
+    } catch (e) { /* storage full or blocked — the game still runs */ }
+  }
+
+  function loadSave() {
+    try { return JSON.parse(localStorage.getItem(SAVE) || "null"); }
+    catch (e) { return null; }
+  }
+
+  function boot() {
+    var fresh = /[?&]new=1/.test(location.search);
+    if (fresh) { try { localStorage.removeItem(SAVE); } catch (e) {} }
+
+    var saved = fresh ? null : loadSave();
+    // A save older than six hours is last event's, not a crash — ignore it.
+    if (saved && saved.savedAt && Date.now() - saved.savedAt > 6 * 3600e3) saved = null;
+    if (saved && saved.room) {
+      roomCode = saved.room;
+      (saved.players || []).forEach(function (s) {
+        players[s.uid] = {
+          uid: s.uid, name: s.name, pts: s.pts || 0, correct: s.correct || 0,
+          streak: s.streak || 0, best: s.best || 0, answers: s.answers || {},
+          joinedAt: s.joinedAt || Date.now(), peerId: null
+        };
+      });
+      cursor = typeof saved.cursor === "number" ? saved.cursor : -1;
+      pendingSection = saved.pendingSection || 0;
+    } else {
+      roomCode = makeCode();
+    }
+
+    openPeer();
+
+    // Resume onto the leaderboard for wherever we left off.
+    if (cursor >= 0) {
+      showBoard(cursor === FLAT.length - 1);
+      $("footNote").textContent = "Recovered " + countPlayers() +
+        " player scores from question " + (cursor + 1) + " — phones are reconnecting.";
+    }
+  }
+
+  function openPeer() {
+    if (peer) { try { peer.destroy(); } catch (e) {} }
+    peer = new Peer("bpiq" + roomCode, { debug: 1 });
+
+    peer.on("open", function () {
+      conn(true, "room " + roomCode + " live");
+      paintRoom();
+    });
+
+    peer.on("connection", function (c) {
+      conns[c.peer] = c;
+      c.on("data", function (m) { onMessage(c, m); });
+      c.on("close", function () { delete conns[c.peer]; markOffline(c.peer); });
+      c.on("error", function () {});
+      c.on("open", function () { send(c, { t: "hello", room: roomCode }); });
+    });
+
+    peer.on("error", function (err) {
+      if (err && err.type === "unavailable-id" && attempts < 6) {
+        attempts++;
+        roomCode = makeCode();
+        persist();
+        return openPeer();
+      }
+      if (err && (err.type === "network" || err.type === "server-error" || err.type === "socket-error")) {
+        conn(false, "relay dropped — retrying");
+        setTimeout(openPeer, 2500);
+        return;
+      }
+      if (err && err.type === "peer-unavailable") return; // a phone went away, harmless
+      conn(false, (err && err.type) || "connection error");
+    });
+
+    peer.on("disconnected", function () {
+      conn(false, "reconnecting…");
+      try { peer.reconnect(); } catch (e) { setTimeout(openPeer, 2000); }
+    });
+  }
+
+  function conn(ok, txt) {
+    $("connDot").style.color = ok ? "var(--good)" : "var(--bad)";
+    $("connTxt").textContent = txt;
+  }
+
+  function send(c, obj) { try { c.send(obj); } catch (e) {} }
+
+  function broadcast(obj) {
+    Object.keys(conns).forEach(function (pid) { send(conns[pid], obj); });
+  }
+
+  function toPlayer(p, obj) {
+    var c = conns[p.peerId];
+    if (c) send(c, obj);
+  }
+
+  /* A player is "online" iff their latest peer connection is still open.
+     Deriving it instead of storing a flag avoids a race where a stale
+     close event (a phone refreshing) lands after the fresh rejoin. */
+  function isOnline(p) {
+    var c = conns[p.peerId];
+    return !!(c && c.open);
+  }
+
+  function markOffline() {
+    if (phase === "lobby") paintLobby();
+    else if (phase === "question") paintAnsweredCount();
+  }
+
+  /* ---------- inbound ---------- */
+  function onMessage(c, m) {
+    if (!m || !m.t) return;
+
+    if (m.t === "join") {
+      var uid = String(m.uid || c.peer).slice(0, 60);
+      var name = uniqueName(cleanName(m.name), uid);
+      var p = players[uid];
+      if (!p) {
+        p = players[uid] = {
+          uid: uid, name: name, pts: 0, correct: 0, streak: 0, best: 0,
+          answers: {}, joinedAt: Date.now(), peerId: c.peer
+        };
+      } else {
+        p.name = name || p.name;
+        p.peerId = c.peer;
+      }
+      send(c, { t: "joined", name: p.name, pts: p.pts, total: FLAT.length });
+      persist();
+      if (phase === "lobby") paintLobby();
+      else resync(p);
+      return;
+    }
+
+    if (m.t === "answer") {
+      var pl = findByPeer(c.peer);
+      if (!pl || !accepting) return;
+      if (cursor < 0 || m.n !== FLAT[cursor].n) return;    // stale question
+      if (pl.answers[m.n] !== undefined) return;            // already locked in
+
+      var ms = Math.min(Date.now() - openAt, DUR);
+      var right = m.pick === FLAT[cursor].q.a;
+      var gain = right ? BASE + Math.round(SPEED * Math.max(0, (DUR - ms) / DUR)) : 0;
+
+      pl.answers[m.n] = { pick: m.pick, ms: ms, right: right, gain: gain };
+      pl.pts += gain;
+      if (right) { pl.correct++; pl.streak++; pl.best = Math.max(pl.best, pl.streak); }
+      else pl.streak = 0;
+
+      send(c, { t: "locked", ms: ms, n: m.n });
+      persist();
+      paintAnsweredCount();
+      return;
+    }
+  }
+
+  function findByPeer(peerId) {
+    var k = Object.keys(players);
+    for (var i = 0; i < k.length; i++) if (players[k[i]].peerId === peerId) return players[k[i]];
+    return null;
+  }
+
+  function cleanName(n) {
+    n = String(n == null ? "" : n).replace(/\s+/g, " ").trim().slice(0, 22);
+    return n || "Anonymous";
+  }
+
+  /* Two people called Rahul would be indistinguishable on the big
+     screen, so the second one becomes "Rahul (2)". */
+  function uniqueName(name, uid) {
+    var taken = Object.keys(players).filter(function (k) { return k !== uid; })
+      .map(function (k) { return players[k].name.toLowerCase(); });
+    if (taken.indexOf(name.toLowerCase()) < 0) return name;
+    for (var i = 2; i < 60; i++) {
+      var cand = name + " (" + i + ")";
+      if (taken.indexOf(cand.toLowerCase()) < 0) return cand;
+    }
+    return name;
+  }
+
+  /* Bring a late joiner / refreshed phone up to the current screen. */
+  function resync(p) {
+    if (phase === "question" && accepting) {
+      var item = FLAT[cursor];
+      var already = p.answers[item.n];
+      toPlayer(p, {
+        t: "q", n: item.n, idx: cursor + 1, total: FLAT.length,
+        section: item.sec.name, accent: item.sec.accent,
+        q: item.q.q, o: item.q.o,
+        remain: Math.max(0, DUR - (Date.now() - openAt)), dur: DUR,
+        locked: already ? already.pick : null
+      });
+    } else if (phase === "reveal") {
+      pushReveal(p);
+    } else if (phase === "board" && lastBoard) {
+      toPlayer(p, {
+        t: "board", top: lastBoard.top, pts: p.pts,
+        rank: rankOf(p), of: countPlayers(), final: lastBoard.final
+      });
+    } else {
+      toPlayer(p, { t: "wait", pts: p.pts, rank: rankOf(p), of: countPlayers() });
+    }
+  }
+
+  /* ===========================================================
+     Rendering
+     =========================================================== */
+  function show(name) {
+    Object.keys(screens).forEach(function (k) { screens[k].classList.toggle("on", k === name); });
+  }
+
+  function paintRoom() {
+    var url = location.href.replace(/host\.html.*$/, "").replace(/\/?$/, "/") + "?r=" + roomCode;
+    $("roomCode").textContent = roomCode;
+    $("roomUrl").textContent = url.replace(/^https?:\/\//, "");
+    var box = $("qrBox");
+    box.innerHTML = "";
+    try {
+      // qrcodejs: renders into the container element itself
+      new QRCode(box, {
+        text: url, width: 480, height: 480,
+        colorDark: "#060913", colorLight: "#ffffff",
+        correctLevel: QRCode.CorrectLevel.M
+      });
+    } catch (e) {
+      box.innerHTML = '<div style="color:#060913;font-weight:800;font-size:13px;word-break:break-all;padding:10px">' +
+        esc(url) + "</div>";
+    }
+  }
+
+  function countPlayers() { return roster().length; }
+
+  function onlineCount() {
+    return roster().filter(isOnline).length;
+  }
+
+  /* Everyone who counts as "in the game": still connected, or gone but
+     with at least one answer on the board. Filters out phones that
+     opened the link and wandered off without ever playing. */
+  function roster() {
+    return Object.keys(players).map(function (k) { return players[k]; })
+      .filter(function (p) { return isOnline(p) || Object.keys(p.answers).length > 0; });
+  }
+
+  function paintLobby() {
+    var list = roster().sort(function (a, b) { return b.joinedAt - a.joinedAt; });
+    $("lobbyCount").textContent = list.length;
+    $("roster").innerHTML = list.slice(0, 40).map(function (p) {
+      return '<span class="pl-tag"><span class="av">' + (isOnline(p) ? "●" : "○") + "</span>" + esc(p.name) + "</span>";
+    }).join("");
+    $("footNote").textContent = list.length
+      ? list.length + " player" + (list.length === 1 ? "" : "s") + " ready — hit Start when the room settles."
+      : "Waiting for players — start when the room fills up.";
+  }
+
+  function paintAnsweredCount() {
+    var n = 0, tot = 0;
+    roster().forEach(function (p) {
+      if (!isOnline(p)) return;
+      tot++;
+      if (cursor >= 0 && p.answers[FLAT[cursor].n] !== undefined) n++;
+    });
+    $("qAnswered").innerHTML = "<b>" + n + "</b> / " + tot + " answered";
+    if (accepting && tot > 0 && n >= tot) setTimeout(function () { if (accepting) doReveal(); }, 700);
+  }
+
+  function esc(s) {
+    return String(s).replace(/[&<>"']/g, function (c) {
+      return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+    });
+  }
+
+  /* ---------- section intro ---------- */
+  function showSection(si) {
+    var sec = Q.sections[si];
+    pendingSection = si;
+    phase = "section";
+    document.documentElement.style.setProperty("--accent", sec.accent);
+    $("secIco").textContent = sec.icon;
+    $("secKicker").textContent = "Round " + (si + 1) + " of " + Q.sections.length + " · " + sec.tag;
+    $("secName").textContent = sec.name;
+    $("secBlurb").textContent = sec.blurb;
+    $("chipSection").textContent = "Round " + (si + 1);
+    $("chipProgress").textContent = sec.questions.length + " questions";
+    $("footNote").textContent = "Round " + (si + 1) + " — " + sec.name;
+    $("btnNext").textContent = "First question →";
+    show("section");
+    persist();
+    broadcast({ t: "section", name: sec.name, icon: sec.icon, blurb: sec.blurb, idx: si + 1, of: Q.sections.length, accent: sec.accent });
+  }
+
+  /* ---------- question ---------- */
+  function askQuestion(i) {
+    cursor = i;
+    var item = FLAT[i];
+    phase = "question";
+    accepting = true;
+    openAt = Date.now();
+    document.documentElement.style.setProperty("--accent", item.sec.accent);
+
+    $("chipSection").textContent = item.sec.name;
+    $("chipProgress").textContent = (i + 1) + " / " + FLAT.length;
+    $("qSection").textContent = item.sec.icon + " " + item.sec.name;
+    $("qNum").textContent = "Q" + (item.qi + 1) + " of " + item.sec.questions.length;
+    $("qText").textContent = item.q.q;
+    $("whySlot").innerHTML = "";
+    $("btnNext").textContent = "Reveal answer →";
+    $("footNote").textContent = "Question " + (i + 1) + " of " + FLAT.length + " — timer running";
+
+    $("qOpts").innerHTML = item.q.o.map(function (o, k) {
+      return '<div class="opt" data-k="' + k + '">' +
+        '<span class="bar"></span><span class="k">' + KEYS[k] + "</span>" +
+        "<span>" + esc(o) + "</span>" +
+        '<span class="pct">0%</span></div>';
+    }).join("");
+
+    show("question");
+    persist();
+    paintAnsweredCount();
+    startTimer();
+
+    broadcast({
+      t: "q", n: item.n, idx: i + 1, total: FLAT.length,
+      section: item.sec.name, accent: item.sec.accent,
+      q: item.q.q, o: item.q.o, remain: DUR, dur: DUR, locked: null
+    });
+  }
+
+  function startTimer() {
+    stopTimer();
+    var C = 251.33;
+    ticker = setInterval(function () {
+      var left = Math.max(0, DUR - (Date.now() - openAt));
+      var secs = Math.ceil(left / 1000);
+      $("tnum").textContent = secs;
+      $("ringArc").setAttribute("stroke-dashoffset", String(C * (1 - left / DUR)));
+      $("ringArc").setAttribute("stroke", left <= 5000 ? "#ff4d6a" : "#ffd21f");
+      $("ring").classList.toggle("warn", left <= 5000);
+      if (left <= 0) doReveal();
+    }, 100);
+  }
+  function stopTimer() { if (ticker) { clearInterval(ticker); ticker = null; } }
+
+  /* ---------- reveal ---------- */
+  function doReveal() {
+    if (phase !== "question") return;
+    stopTimer();
+    accepting = false;
+    phase = "reveal";
+    var item = FLAT[cursor];
+
+    // distribution across the four options
+    var tally = [0, 0, 0, 0], total = 0;
+    Object.keys(players).forEach(function (k) {
+      var a = players[k].answers[item.n];
+      if (a) { tally[a.pick]++; total++; }
+    });
+
+    Array.prototype.forEach.call($("qOpts").children, function (el) {
+      var k = +el.dataset.k;
+      var pct = total ? Math.round((tally[k] / total) * 100) : 0;
+      el.classList.add("showpct", k === item.q.a ? "reveal-y" : "reveal-n");
+      el.querySelector(".pct").textContent = pct + "%";
+      el.querySelector(".bar").style.width = pct + "%";
+    });
+
+    persist();
+    $("whySlot").innerHTML = '<div class="why"><b>Why</b>' + esc(item.q.why) + "</div>";
+    $("btnNext").textContent = "Leaderboard →";
+    $("footNote").textContent = total + " of " + onlineCount() + " answered · " +
+      tally[item.q.a] + " got it right · answer was " + KEYS[item.q.a];
+
+    Object.keys(players).forEach(function (k) { pushReveal(players[k]); });
+  }
+
+  function pushReveal(p) {
+    var item = FLAT[cursor];
+    var a = p.answers[item.n] || null;
+    toPlayer(p, {
+      t: "reveal", n: item.n, a: item.q.a, why: item.q.why,
+      pick: a ? a.pick : null, right: a ? a.right : false,
+      gain: a ? a.gain : 0, ms: a ? a.ms : null,
+      pts: p.pts, streak: p.streak, rank: rankOf(p), of: countPlayers()
+    });
+  }
+
+  /* ---------- leaderboard ---------- */
+  function standings() {
+    return roster()
+      .sort(function (a, b) {
+        if (b.pts !== a.pts) return b.pts - a.pts;
+        if (b.correct !== a.correct) return b.correct - a.correct;
+        return a.joinedAt - b.joinedAt;
+      });
+  }
+  function rankOf(p) {
+    var s = standings();
+    for (var i = 0; i < s.length; i++) if (s[i].uid === p.uid) return i + 1;
+    return s.length;
+  }
+
+  function showBoard(isFinal) {
+    phase = "board";
+    var rows = standings();
+    var top = rows.slice(0, 10);
+    var max = rows.length ? Math.max(1, rows[0].pts) : 1;
+
+    $("lbTitle").textContent = isFinal ? "Final standings" : "Leaderboard";
+    $("lbSub").textContent = isFinal
+      ? FLAT.length + " questions · " + rows.length + " players"
+      : "after question " + (cursor + 1) + " of " + FLAT.length;
+    $("chipSection").textContent = isFinal ? "Final" : "Leaderboard";
+
+    $("lbRows").innerHTML = top.map(function (p, i) {
+      var lastGain = cursor >= 0 && p.answers[FLAT[cursor].n] ? p.answers[FLAT[cursor].n].gain : 0;
+      return '<div class="lb-row r' + (i + 1) + '" style="animation-delay:' + (i * 0.05) + 's">' +
+        '<span class="fill" data-w="' + Math.round((p.pts / max) * 100) + '"></span>' +
+        '<span class="rk">' + (i === 0 ? "🥇" : i === 1 ? "🥈" : i === 2 ? "🥉" : i + 1) + "</span>" +
+        '<span class="nm">' + esc(p.name) + "</span>" +
+        '<span class="streak">' + p.correct + " right" + (p.streak >= 3 ? " · 🔥" + p.streak : "") + "</span>" +
+        '<span class="delta">' + (lastGain && !isFinal ? "+" + lastGain : "") + "</span>" +
+        '<span class="pts">' + p.pts.toLocaleString("en-IN") + "</span>" +
+        "</div>";
+    }).join("") || '<div class="lb-row"><span class="nm" style="color:var(--muted)">No players yet.</span></div>';
+
+    requestAnimationFrame(function () {
+      Array.prototype.forEach.call($("lbRows").querySelectorAll(".fill"), function (f) {
+        f.style.width = f.dataset.w + "%";
+      });
+    });
+
+    $("btnNext").textContent = isFinal ? "Show the podium →" : "Next question →";
+    $("footNote").textContent = isFinal ? "That's a wrap."
+      : "Standings after " + (cursor + 1) + " question" + (cursor === 0 ? "" : "s");
+    show("board");
+    persist();
+
+    var slim = top.slice(0, 5).map(function (p) { return { name: p.name, pts: p.pts }; });
+    lastBoard = { top: slim, final: !!isFinal };
+    Object.keys(players).forEach(function (k) {
+      var p = players[k];
+      toPlayer(p, { t: "board", top: slim, pts: p.pts, rank: rankOf(p), of: countPlayers(), final: !!isFinal });
+    });
+  }
+
+  /* ---------- podium ---------- */
+  function showPodium() {
+    phase = "podium";
+    var s = standings().slice(0, 3);
+    var order = [s[1], s[0], s[2]];              // 2nd, 1st, 3rd for visual staging
+    var cls = ["p2", "p1", "p3"], medal = ["🥈", "🥇", "🥉"], label = ["Runner-up", "Champion", "Third place"];
+    $("podRow").innerHTML = order.map(function (p, i) {
+      if (!p) return "";
+      return '<div class="pod ' + cls[i] + '">' +
+        '<div class="medal">' + medal[i] + "</div>" +
+        '<div class="nm">' + esc(p.name) + "</div>" +
+        '<div class="pts">' + p.pts.toLocaleString("en-IN") + "</div>" +
+        '<div class="sub">' + label[i] + " · " + p.correct + "/" + FLAT.length + " right</div>" +
+        "</div>";
+    }).join("");
+    $("chipSection").textContent = "Podium";
+    $("btnNext").textContent = "Done";
+    $("footNote").textContent = "Jai Hind 🇮🇳";
+    show("podium");
+    confetti();
+    var win = s[0];
+    Object.keys(players).forEach(function (k) {
+      var p = players[k];
+      toPlayer(p, {
+        t: "final", rank: rankOf(p), of: countPlayers(), pts: p.pts,
+        correct: p.correct, total: FLAT.length, winner: win ? win.name : null
+      });
+    });
+  }
+
+  /* ===========================================================
+     Flow control
+     =========================================================== */
+  function next() {
+    if (phase === "lobby") return showSection(0);
+    if (phase === "section") {
+      var first = FLAT.findIndex(function (f) { return f.si === pendingSection; });
+      return askQuestion(first);
+    }
+    if (phase === "question") return doReveal();
+    if (phase === "reveal") return showBoard(cursor === FLAT.length - 1);
+    if (phase === "board") {
+      if (cursor >= FLAT.length - 1) return showPodium();
+      var nxt = FLAT[cursor + 1];
+      if (nxt.si !== FLAT[cursor].si) return showSection(nxt.si);
+      return askQuestion(cursor + 1);
+    }
+  }
+
+  function back() {
+    stopTimer();
+    accepting = false;
+    if (phase === "podium") return showBoard(true);
+    if (phase === "board" || phase === "reveal") {
+      if (cursor < 0) { phase = "lobby"; show("lobby"); paintLobby(); return; }
+      phase = "reveal"; return showBoard(cursor === FLAT.length - 1);
+    }
+    if (phase === "question") { phase = "reveal"; return doReveal(); }
+    if (phase === "section") {
+      phase = "lobby"; cursor = -1; show("lobby"); paintLobby();
+      $("btnNext").textContent = "Start the quiz →";
+      broadcast({ t: "wait", pts: 0, rank: 0, of: countPlayers() });
+    }
+  }
+
+  $("btnNext").addEventListener("click", next);
+  $("btnBack").addEventListener("click", back);
+
+  document.addEventListener("keydown", function (e) {
+    if (e.target && /INPUT|TEXTAREA/.test(e.target.tagName)) return;
+    var k = e.key.toLowerCase();
+    if (e.key === " " || e.key === "ArrowRight" || e.key === "Enter") { e.preventDefault(); next(); }
+    else if (e.key === "ArrowLeft") { e.preventDefault(); back(); }
+    else if (k === "r") { if (phase === "question") doReveal(); }
+    else if (k === "b") { if (cursor >= 0) showBoard(cursor === FLAT.length - 1); }
+    else if (k === "f") {
+      if (document.fullscreenElement) document.exitFullscreen();
+      else document.documentElement.requestFullscreen();
+    }
+  });
+
+  window.addEventListener("beforeunload", function (e) {
+    if (phase !== "lobby") { e.preventDefault(); e.returnValue = ""; }
+  });
+
+  /* ===========================================================
+     Confetti
+     =========================================================== */
+  function confetti() {
+    var cv = $("confetti"), ctx = cv.getContext("2d");
+    var w = cv.width = innerWidth, h = cv.height = innerHeight;
+    var cols = ["#ff9933", "#ffffff", "#138808", "#ffd21f", "#4da3ff"];
+    var bits = [];
+    for (var i = 0; i < 190; i++) {
+      bits.push({
+        x: Math.random() * w, y: -30 - Math.random() * h * 0.7,
+        r: 4 + Math.random() * 7, c: cols[i % cols.length],
+        vy: 2.4 + Math.random() * 3.6, vx: -1.4 + Math.random() * 2.8,
+        a: Math.random() * 6.28, va: -0.14 + Math.random() * 0.28
+      });
+    }
+    var frames = 0;
+    (function loop() {
+      ctx.clearRect(0, 0, w, h);
+      bits.forEach(function (b) {
+        b.y += b.vy; b.x += b.vx; b.a += b.va;
+        if (b.y > h + 40) { b.y = -30; b.x = Math.random() * w; }
+        ctx.save(); ctx.translate(b.x, b.y); ctx.rotate(b.a);
+        ctx.fillStyle = b.c; ctx.fillRect(-b.r / 2, -b.r / 2, b.r, b.r * 0.6);
+        ctx.restore();
+      });
+      if (++frames < 560) requestAnimationFrame(loop);
+      else ctx.clearRect(0, 0, w, h);
+    })();
+  }
+
+  /* Inspection hook — handy if anything looks off mid-event:
+     open the host console and run __azaadi.dump() */
+  window.__azaadi = {
+    players: players,
+    conns: conns,
+    dump: function () {
+      return {
+        phase: phase, cursor: cursor, accepting: accepting, room: roomCode,
+        conns: Object.keys(conns).length,
+        players: Object.keys(players).map(function (k) {
+          var p = players[k];
+          return {
+            name: p.name, uid: p.uid, peerId: p.peerId, online: isOnline(p),
+            pts: p.pts, correct: p.correct, answers: Object.keys(p.answers).length
+          };
+        })
+      };
+    }
+  };
+
+  /* go */
+  conn(false, "starting…");
+  boot();
+  paintLobby();
+})();

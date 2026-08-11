@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover" />
+<meta name="robots" content="noindex, nofollow" />
+<meta name="theme-color" content="#060913" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<title>Azaadi Quiz · BetterPlace</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800;900&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="css/quiz.css" />
+</head>
+<body class="player">
+<div class="bg"></div>
+
+<div class="p-shell">
+  <header class="p-top">
+    <div class="brand">🇮🇳 Azaadi Quiz<small>BetterPlace · MG Road</small></div>
+    <div class="p-you" id="pYou" hidden><span id="pName">—</span><b id="pPts">0</b></div>
+  </header>
+
+  <!-- ===== 0 · landing (no room in the URL) ===== -->
+  <section class="p-screen" id="pLanding">
+    <div class="p-center">
+      <h1>Independence Day <span class="hl">Quiz</span></h1>
+      <p>You need a room code to play. Scan the QR on the big screen, or type the four-character code below.</p>
+      <div class="field">
+        <label for="codeIn">Room code</label>
+        <input id="codeIn" placeholder="e.g. 7K2M" autocomplete="off" autocapitalize="characters" maxlength="4" />
+      </div>
+      <button class="btn block" id="btnCode">Join this room</button>
+      <p style="font-size:12.5px">Running the event? <a href="host.html" style="color:var(--bp-yellow);font-weight:800">Open the host screen →</a></p>
+    </div>
+  </section>
+
+  <!-- ===== 1 · name entry ===== -->
+  <section class="p-screen" id="pJoin">
+    <div class="p-center">
+      <h1>What should the <span class="hl">leaderboard</span> call you?</h1>
+      <div class="field">
+        <label for="nameIn">Your name</label>
+        <input id="nameIn" placeholder="First name is plenty" autocomplete="given-name" maxlength="22" />
+      </div>
+      <button class="btn block" id="btnJoin">I'm in →</button>
+      <div class="p-status"><span class="dot" id="joinDot"></span><span id="joinTxt">connecting to room…</span></div>
+    </div>
+  </section>
+
+  <!-- ===== 2 · waiting room ===== -->
+  <section class="p-screen" id="pWait">
+    <div class="p-center">
+      <div style="display:grid;place-items:center"><div class="spinner"></div></div>
+      <h1 id="waitH">You're in.</h1>
+      <p id="waitP">Eyes on the big screen — the question shows up here the moment it goes live.</p>
+      <div class="p-status"><span class="dot ok"></span><span id="waitStat">connected</span></div>
+    </div>
+  </section>
+
+  <!-- ===== 3 · question ===== -->
+  <section class="p-screen" id="pQ">
+    <div class="pq-bar"><i id="pqFill"></i></div>
+    <div class="pq-meta">
+      <span id="pqIdx">Q1 / 24</span>
+      <span class="t" id="pqT">30</span>
+    </div>
+    <div class="pq-q" id="pqText"></div>
+    <div class="p-opts" id="pqOpts"></div>
+    <div class="p-status" style="margin-top:18px"><span id="pqHint">Fastest correct answer wins the most points.</span></div>
+  </section>
+
+  <!-- ===== 4 · verdict / result ===== -->
+  <section class="p-screen" id="pRes">
+    <div class="verdict">
+      <div class="big" id="rIcon">✅</div>
+      <h2 id="rHead">Correct</h2>
+      <div class="gain" id="rGain">+0</div>
+      <div class="sub" id="rSub"></div>
+      <div class="rankpill">Rank <b id="rRank">–</b> <span id="rOf" style="color:var(--muted);font-weight:700"></span></div>
+      <div class="whytext" id="rWhy"></div>
+    </div>
+  </section>
+
+  <!-- ===== 5 · mini leaderboard ===== -->
+  <section class="p-screen" id="pBoard">
+    <div class="verdict">
+      <h2 id="bHead">Leaderboard</h2>
+      <div class="rankpill">You're <b id="bRank">–</b> <span id="bOf" style="color:var(--muted);font-weight:700"></span></div>
+      <div class="p-mini-lb" id="bRows"></div>
+      <div class="sub" id="bSub">Next question loads automatically.</div>
+    </div>
+  </section>
+
+  <!-- ===== 6 · final ===== -->
+  <section class="p-screen" id="pFinal">
+    <div class="verdict">
+      <div class="big" id="fIcon">🏅</div>
+      <h2 id="fHead">Finished</h2>
+      <div class="gain" id="fPts">0</div>
+      <div class="sub" id="fSub"></div>
+      <p class="whytext" id="fNote"></p>
+      <div class="tri" style="max-width:180px;border-radius:99px;overflow:hidden;margin-top:6px"><i></i><i></i><i></i></div>
+    </div>
+  </section>
+
+  <!-- ===== 7 · lost connection ===== -->
+  <section class="p-screen" id="pLost">
+    <div class="p-center">
+      <h1>Lost the <span class="hl">room</span></h1>
+      <p id="lostP">The connection to the host screen dropped. Your score is safe — reconnecting now.</p>
+      <div class="p-status"><span class="dot err"></span><span id="lostStat">retrying…</span></div>
+      <button class="btn block ghost" id="btnRetry">Reconnect now</button>
+    </div>
+  </section>
+</div>
+
+<script src="js/peerjs.min.js"></script>
+<script src="js/player.js"></script>
+</body>
+</html>

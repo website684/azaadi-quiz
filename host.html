@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta name="robots" content="noindex, nofollow" />
+<title>Azaadi Quiz · Host Screen · BetterPlace</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800;900&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="css/quiz.css" />
+</head>
+<body>
+<div class="bg"></div>
+<canvas id="confetti"></canvas>
+
+<div class="shell">
+  <div class="tri"><i></i><i></i><i></i></div>
+
+  <header class="h-top">
+    <div class="h-brand">
+      <span class="flag">🇮🇳</span>
+      <div>Azaadi Quiz<small>BetterPlace · MG Road</small></div>
+    </div>
+    <div class="h-top-right">
+      <span class="chip" id="chipSection">Lobby</span>
+      <span class="chip" id="chipProgress">— / —</span>
+      <span class="chip" id="chipConn"><b id="connDot">●</b> <span id="connTxt">starting…</span></span>
+    </div>
+  </header>
+
+  <main class="h-body">
+
+    <!-- ============ LOBBY ============ -->
+    <section class="screen on" id="scLobby">
+      <div class="lobby">
+        <div>
+          <h1>Scan. Sprint. <span class="hl">Score.</span></h1>
+          <p class="lead">Twenty-four questions across four rounds — the freedom struggle, 79 years of nation-building,
+            Bollywood's patriotism problem, and India by the numbers. Every second you take costs you points.</p>
+          <div class="lobby-rules">
+            <span class="chip">⏱ <b>30s</b> per question</span>
+            <span class="chip">⚡ <b>Speed</b> = bonus points</span>
+            <span class="chip">🏅 <b>Live</b> leaderboard</span>
+            <span class="chip">📱 <b>Any</b> internet — WiFi or data</span>
+          </div>
+          <div class="roster">
+            <div class="roster-head">
+              <span class="n" id="lobbyCount">0</span>
+              <span class="l">players in the room</span>
+            </div>
+            <div class="roster-list" id="roster"></div>
+          </div>
+        </div>
+        <aside class="qr-card">
+          <div class="qr-box" id="qrBox"><div class="spinner"></div></div>
+          <div class="scan-label">Scan to join</div>
+          <div class="room-code" id="roomCode">····</div>
+          <div class="room-url" id="roomUrl"></div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- ============ SECTION INTRO ============ -->
+    <section class="screen" id="scSection">
+      <div class="sect">
+        <div>
+          <div class="ico" id="secIco">🇮🇳</div>
+          <div class="kicker" id="secKicker">Round 1</div>
+          <h2 id="secName">Section</h2>
+          <p id="secBlurb"></p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ QUESTION / REVEAL ============ -->
+    <section class="screen" id="scQuestion">
+      <div class="q-wrap">
+        <div class="q-meta">
+          <div class="q-meta-l">
+            <span class="chip" id="qSection">Round</span>
+            <span class="chip" id="qNum">Q1</span>
+            <span class="answered-count" id="qAnswered"><b>0</b> / 0 answered</span>
+          </div>
+          <div class="ring" id="ring">
+            <svg width="92" height="92" viewBox="0 0 92 92">
+              <circle cx="46" cy="46" r="40" fill="none" stroke="rgba(255,255,255,.12)" stroke-width="7" />
+              <circle id="ringArc" cx="46" cy="46" r="40" fill="none" stroke="#ffd21f" stroke-width="7"
+                      stroke-linecap="round" stroke-dasharray="251.3" stroke-dashoffset="0" />
+            </svg>
+            <div class="tnum" id="tnum">30</div>
+          </div>
+        </div>
+        <div class="q-text" id="qText"></div>
+        <div class="opts" id="qOpts"></div>
+        <div id="whySlot"></div>
+      </div>
+    </section>
+
+    <!-- ============ LEADERBOARD ============ -->
+    <section class="screen" id="scBoard">
+      <div class="lb">
+        <div class="lb-head">
+          <h2 id="lbTitle">Leaderboard</h2>
+          <span class="chip" id="lbSub">after question 1</span>
+        </div>
+        <div class="lb-rows" id="lbRows"></div>
+      </div>
+    </section>
+
+    <!-- ============ PODIUM ============ -->
+    <section class="screen" id="scPodium">
+      <div class="podium">
+        <h2>Jai Hind — and congratulations, <span class="hl">champions</span></h2>
+        <div class="pod-row" id="podRow"></div>
+        <div class="chip">Full standings on the leaderboard screen · press <span class="kbd">B</span></div>
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="h-foot">
+    <div class="keys">
+      <span><span class="kbd">Space</span>next</span>
+      <span><span class="kbd">R</span>reveal now</span>
+      <span><span class="kbd">B</span>leaderboard</span>
+      <span><span class="kbd">F</span>fullscreen</span>
+    </div>
+    <div id="footNote">Waiting for players — start when the room fills up.</div>
+    <div style="display:flex;gap:10px">
+      <button class="btn ghost" id="btnBack" style="padding:9px 16px;font-size:13px">Back</button>
+      <button class="btn" id="btnNext" style="padding:11px 24px;font-size:14px">Start the quiz →</button>
+    </div>
+  </footer>
+</div>
+
+<script src="js/peerjs.min.js"></script>
+<script src="js/qrcode.min.js"></script>
+<script src="js/questions.js"></script>
+<script src="js/host.js"></script>
+</body>
+</html>
