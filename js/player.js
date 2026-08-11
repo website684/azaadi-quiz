@@ -26,6 +26,9 @@
   var room = (new URLSearchParams(location.search).get("r") || "").toUpperCase().trim();
   var myName = localStorage.getItem("azaadi.name") || "";
   var peer = null, conn = null, joined = false, gen = 0;
+  var linked = false;      // is the data channel to the host actually open?
+  var wantsIn = false;     // name entered, waiting for the link to send it
+  var openTimer = null;    // watchdog for a relay that never answers
   var current = null, locked = null, tick = null;
   var retryTimer = null, retries = 0;
 
@@ -50,19 +53,30 @@
 
   $("btnRetry").addEventListener("click", function () { retries = 0; connect(); });
 
+  /* Typing a name must never depend on the network. The name is stored
+     and queued; it goes out the instant the link opens. */
   function doJoin() {
     var n = $("nameIn").value.replace(/\s+/g, " ").trim().slice(0, 22);
     if (!n) { $("nameIn").focus(); return; }
     myName = n;
     localStorage.setItem("azaadi.name", n);
-    if (!conn || !conn.open) { status(false, "still connecting — hang on"); return; }
-    conn.send({ t: "join", uid: uid, name: myName });
+    wantsIn = true;
+
+    if (conn && conn.open) { flushJoin(); return; }
+    status("wait", "got your name — joining the moment the link is up…");
+    if (!linked) connect();          // nudge a stalled attempt
   }
 
-  function status(ok, txt) {
-    $("joinDot").className = "dot" + (ok ? " ok" : txt && /error|fail|no room/i.test(txt) ? " err" : "");
+  function flushJoin() {
+    if (!conn || !conn.open) return;
+    try { conn.send({ t: "join", uid: uid, name: myName }); } catch (e) {}
+  }
+
+  /* state: "ok" | "wait" | "err" — the dot colour only; the button
+     stays usable throughout so nobody is ever stuck staring at it. */
+  function status(state, txt) {
+    $("joinDot").className = "dot" + (state === "ok" ? " ok" : state === "err" ? " err" : "");
     $("joinTxt").textContent = txt;
-    $("btnJoin").disabled = !ok;
   }
 
   /* ===========================================================
@@ -70,9 +84,11 @@
      =========================================================== */
   function connect() {
     clearTimeout(retryTimer);
+    clearTimeout(openTimer);
+    linked = false;
     if (peer) { try { peer.destroy(); } catch (e) {} }
-    if (!joined) status(false, "connecting to room " + room + "…");
-    else { $("lostStat").textContent = "retrying…"; }
+    if (!joined) status("wait", "reaching the quiz relay…");
+    else $("lostStat").textContent = "reconnecting…";
 
     /* Every attempt gets a generation number. Destroying the previous
        peer fires its own close/disconnect events moments later, and
@@ -83,39 +99,63 @@
       return function () { if (myGen === gen) fn.apply(null, arguments); };
     };
 
+    // If the relay never answers, rebuild rather than hang on "reaching…".
+    openTimer = setTimeout(mine(function () {
+      if (!linked) {
+        if (!joined) status("err", "relay is slow to answer — retrying…");
+        connect();
+      }
+    }), Math.min(9000 + retries * 2500, 20000));
+
     peer = new Peer(null, { debug: 1 });
 
     peer.on("open", mine(function () {
+      if (!joined) status("wait", "relay up — looking for room " + room + "…");
       conn = peer.connect("bpiq" + room, { reliable: true });
 
       conn.on("open", mine(function () {
+        clearTimeout(openTimer);
+        linked = true;
         retries = 0;
-        if (joined || myName) {
-          // silent re-join: the host restores our score from the uid
-          conn.send({ t: "join", uid: uid, name: myName });
-        }
-        if (!joined) status(true, "room " + room + " found — pick a name");
+        // Re-join silently after a drop; the host restores our score by uid.
+        if (joined || wantsIn || myName) flushJoin();
+        if (!joined) status("ok", "connected to room " + room + " — enter your name");
       }));
 
       conn.on("data", mine(onMessage));
 
-      conn.on("close", mine(function () { dropped("host screen closed the room"); scheduleRetry(); }));
-      conn.on("error", mine(function () { dropped("connection error"); scheduleRetry(); }));
+      conn.on("close", mine(function () {
+        linked = false;
+        dropped("the link to the host dropped");
+        scheduleRetry();
+      }));
+      conn.on("error", mine(function () {
+        linked = false;
+        dropped("connection error");
+        scheduleRetry();
+      }));
     }));
 
     peer.on("error", mine(function (err) {
       var t = (err && err.type) || "error";
+      linked = false;
       if (t === "peer-unavailable") {
-        if (!joined) status(false, "no room " + room + " — check the code on screen");
-        else dropped("host screen is offline");
+        if (!joined) status("err", "room " + room + " isn't open yet — retrying…");
+        else dropped("host screen went offline");
         return scheduleRetry();
       }
-      if (!joined) status(false, "network trouble — retrying");
-      else dropped("network trouble");
+      if (!joined) status("err", "network trouble (" + t + ") — retrying…");
+      else dropped("network trouble (" + t + ")");
       scheduleRetry();
     }));
 
-    peer.on("disconnected", mine(function () { scheduleRetry(); }));
+    /* The relay routinely drops idle signalling sockets. Reconnect the SAME
+       peer — tearing it down and rebuilding restarted the whole handshake
+       and could flap forever without ever settling. */
+    peer.on("disconnected", mine(function () {
+      if (!joined) status("wait", "relay reconnecting…");
+      try { peer.reconnect(); } catch (e) { scheduleRetry(); }
+    }));
   }
 
   function scheduleRetry() {
@@ -137,7 +177,12 @@
   function onMessage(m) {
     if (!m || !m.t) return;
 
-    if (m.t === "hello") { if (!joined) status(true, "room " + m.room + " found — pick a name"); return; }
+    if (m.t === "hello") {
+      linked = true;
+      if (wantsIn || myName) flushJoin();
+      if (!joined) status("ok", "connected to room " + m.room + " — enter your name");
+      return;
+    }
 
     if (m.t === "joined") {
       joined = true;

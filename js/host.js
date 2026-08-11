@@ -88,9 +88,16 @@
     var fresh = /[?&]new=1/.test(location.search);
     if (fresh) { try { localStorage.removeItem(SAVE); } catch (e) {} }
 
+    /* host.html?room=ABCD pins the room code, so QR posters can be
+       printed before the event instead of reading it off the screen.
+       Crash recovery still applies — only the code is forced. */
+    var forced = (/[?&]room=([A-Za-z0-9]{4})/.exec(location.search) || [])[1];
+
     var saved = fresh ? null : loadSave();
     // A save older than six hours is last event's, not a crash — ignore it.
     if (saved && saved.savedAt && Date.now() - saved.savedAt > 6 * 3600e3) saved = null;
+    // A save from a different room belongs to another game; don't graft it on.
+    if (saved && forced && saved.room !== forced.toUpperCase()) saved = null;
     if (saved && saved.room) {
       roomCode = saved.room;
       (saved.players || []).forEach(function (s) {
@@ -103,7 +110,7 @@
       cursor = typeof saved.cursor === "number" ? saved.cursor : -1;
       pendingSection = saved.pendingSection || 0;
     } else {
-      roomCode = makeCode();
+      roomCode = forced ? forced.toUpperCase() : makeCode();
     }
 
     openPeer();

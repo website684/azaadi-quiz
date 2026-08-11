@@ -54,6 +54,10 @@ free public signalling relay.
 - **Late joiners** are welcome any time; they start from 0 and get the live question at once.
 - **Starting a fresh game** — including the morning after — open `host.html?new=1` to wipe
   the saved state and mint a new room code. Saves older than 6 hours are ignored anyway.
+- **Pinning the room code** — `host.html?room=AZAD` forces that code instead of a random one,
+  so you can print QR posters ahead of the event. Crash recovery still works.
+- **Joining before the host is up** — phones can type a name and tap *I'm in* at any time.
+  It's queued and goes through the moment the host screen appears; nobody has to keep retrying.
 
 Practical limits: comfortable to ~60 phones. Each phone is one WebRTC connection to the
 host, so the host laptop should be on power and not thermally throttled.
@@ -90,8 +94,13 @@ Pure static — no build step, no backend, no accounts.
 
 ## Troubleshooting on the day
 
-- **Phone says "no room XXXX"** — the host tab isn't open, or the code was mistyped.
-  The code deliberately avoids `0/O/1/I`.
+- **Read the status line under the join button** — it names the exact stage that's failing:
+  - *"reaching the quiz relay…"* stuck → the phone can't reach the signalling relay.
+    Try mobile data instead of office WiFi; a restrictive network can block it.
+  - *"relay up — looking for room XXXX…"* / *"room XXXX isn't open yet"* → the relay is fine,
+    but no host is answering on that code. Check `host.html` is open and the code matches.
+  - *"network trouble (type)"* → the bracketed word is the underlying PeerJS error; quote it.
+  Either way, you can still type a name and tap *I'm in* — it queues.
 - **Nobody can join** — check the host's top-right chip says `ROOM XXXX LIVE` in green.
   If it says the relay dropped, it's retrying; a host reload is safe (scores survive).
 - **A score looks wrong** — open the host's browser console and run `__azaadi.dump()`
