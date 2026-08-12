@@ -1,4 +1,4 @@
-# Azaadi Quiz — BetterPlace MG Road, Independence Day
+# Azaadi Quiz — BetterPlace MG Road, 80th Independence Day
 
 A live, QR-joined pub-style quiz for the office. One big screen runs the game; everyone
 plays on their own phone. 24 questions across 4 rounds, 30 seconds each, and the
@@ -119,6 +119,10 @@ Everything lives in **`js/questions.js`** — four sections, six questions each.
 
 `secondsPerQuestion` at the top of the file controls the timer. Sections carry a `name`,
 `tag`, `blurb`, `icon` and `accent` colour that tints the UI for that round.
+
+**Swapping a question:** every section also carries a `spares` array of ready-to-use extras.
+Move an object from `spares` into `questions` and the one it replaces back into `spares`.
+Only `questions` is played. Keep each section at 6 so round timings stay predictable.
 
 ## Files
 

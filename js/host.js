@@ -423,7 +423,7 @@
       var secs = Math.ceil(left / 1000);
       $("tnum").textContent = secs;
       $("ringArc").setAttribute("stroke-dashoffset", String(C * (1 - left / DUR)));
-      $("ringArc").setAttribute("stroke", left <= 5000 ? "#ff4d6a" : "#ffd21f");
+      $("ringArc").setAttribute("stroke", left <= 5000 ? "#e8503f" : "#ffc401");
       $("ring").classList.toggle("warn", left <= 5000);
       if (left <= 0) doReveal();
     }, 100);
@@ -623,7 +623,7 @@
   function confetti() {
     var cv = $("confetti"), ctx = cv.getContext("2d");
     var w = cv.width = innerWidth, h = cv.height = innerHeight;
-    var cols = ["#ff9933", "#ffffff", "#138808", "#ffd21f", "#4da3ff"];
+    var cols = ["#ff9933", "#ffffff", "#138808", "#ffc401", "#2142b9"];
     var bits = [];
     for (var i = 0; i < 190; i++) {
       bits.push({

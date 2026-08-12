@@ -4,12 +4,12 @@
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover" />
 <meta name="robots" content="noindex, nofollow" />
-<meta name="theme-color" content="#060913" />
+<meta name="theme-color" content="#0a0f30" />
 <meta name="apple-mobile-web-app-capable" content="yes" />
 <title>Azaadi Quiz · BetterPlace</title>
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800;900&display=swap" rel="stylesheet" />
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700;800&family=Inter:wght@400;600;700;800;900&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet" />
 <link rel="stylesheet" href="css/quiz.css" />
 </head>
 <body class="player">
@@ -17,14 +17,18 @@
 
 <div class="p-shell">
   <header class="p-top">
-    <div class="brand">🇮🇳 Azaadi Quiz<small>BetterPlace · MG Road</small></div>
+    <div class="brand">
+      <img class="flagmark flag-sm" src="img/flag.svg" alt="" />
+      <div>Azaadi Quiz<small>BetterPlace · MG Road</small></div>
+    </div>
     <div class="p-you" id="pYou" hidden><span id="pName">—</span><b id="pPts">0</b></div>
   </header>
 
   <!-- ===== 0 · landing (no room in the URL) ===== -->
   <section class="p-screen" id="pLanding">
     <div class="p-center">
-      <h1>Independence Day <span class="hl">Quiz</span></h1>
+      <img class="flagmark flag-md" src="img/flag.svg" alt="Flag of India" style="margin:0 auto" />
+      <h1>80 Years of <span class="hl">Freedom</span></h1>
       <p>You need a room code to play. Scan the QR on the big screen, or type the four-character code below.</p>
       <div class="field">
         <label for="codeIn">Room code</label>
@@ -103,6 +107,7 @@
       <div class="sub" id="fSub"></div>
       <p class="whytext" id="fNote"></p>
       <div class="tri" style="max-width:180px;border-radius:99px;overflow:hidden;margin-top:6px"><i></i><i></i><i></i></div>
+      <img class="bp-logo-sm" src="img/betterplace-logo-white.svg" alt="BetterPlace" style="margin:14px auto 0;opacity:.75" />
     </div>
   </section>
 

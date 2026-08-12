@@ -7,7 +7,7 @@
 <title>Azaadi Quiz · Host Screen · BetterPlace</title>
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800;900&display=swap" rel="stylesheet" />
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700;800&family=Inter:wght@400;600;700;800;900&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet" />
 <link rel="stylesheet" href="css/quiz.css" />
 </head>
 <body>
@@ -19,8 +19,10 @@
 
   <header class="h-top">
     <div class="h-brand">
-      <span class="flag">🇮🇳</span>
-      <div>Azaadi Quiz<small>BetterPlace · MG Road</small></div>
+      <img class="bp-logo" src="img/betterplace-logo-white.svg" alt="BetterPlace" />
+      <span class="divider"></span>
+      <img class="flagmark flag-sm" src="img/flag.svg" alt="" />
+      <div>Azaadi Quiz<small>80th Independence Day · MG Road</small></div>
     </div>
     <div class="h-top-right">
       <span class="chip" id="chipSection">Lobby</span>
@@ -35,8 +37,15 @@
     <section class="screen on" id="scLobby">
       <div class="lobby">
         <div>
+          <div style="display:flex;align-items:center;gap:18px;margin-bottom:20px">
+            <img class="flagmark flag-lg" src="img/flag.svg" alt="Flag of India" />
+            <div>
+              <div class="chip" style="border-color:rgba(255,153,51,.45)">🇮🇳 80 Years of Freedom</div>
+              <div style="font-family:var(--mono);font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:var(--muted);margin-top:10px">15 August 2026 · BetterPlace MG Road</div>
+            </div>
+          </div>
           <h1>Scan. Sprint. <span class="hl">Score.</span></h1>
-          <p class="lead">Twenty-four questions across four rounds — the freedom struggle, 79 years of nation-building,
+          <p class="lead">Twenty-four questions across four rounds — the freedom struggle, 80 years of nation-building,
             Bollywood's patriotism problem, and India by the numbers. Every second you take costs you points.</p>
           <div class="lobby-rules">
             <span class="chip">⏱ <b>30s</b> per question</span>
@@ -69,6 +78,7 @@
           <div class="kicker" id="secKicker">Round 1</div>
           <h2 id="secName">Section</h2>
           <p id="secBlurb"></p>
+          <div class="tri-rule"><i></i><i></i><i></i></div>
         </div>
       </div>
     </section>
@@ -85,7 +95,7 @@
           <div class="ring" id="ring">
             <svg width="92" height="92" viewBox="0 0 92 92">
               <circle cx="46" cy="46" r="40" fill="none" stroke="rgba(255,255,255,.12)" stroke-width="7" />
-              <circle id="ringArc" cx="46" cy="46" r="40" fill="none" stroke="#ffd21f" stroke-width="7"
+              <circle id="ringArc" cx="46" cy="46" r="40" fill="none" stroke="#ffc401" stroke-width="7"
                       stroke-linecap="round" stroke-dasharray="251.3" stroke-dashoffset="0" />
             </svg>
             <div class="tnum" id="tnum">30</div>
@@ -111,6 +121,7 @@
     <!-- ============ PODIUM ============ -->
     <section class="screen" id="scPodium">
       <div class="podium">
+        <img class="flagmark flag-md" src="img/flag.svg" alt="" />
         <h2>Jai Hind — and congratulations, <span class="hl">champions</span></h2>
         <div class="pod-row" id="podRow"></div>
         <div class="chip">Full standings on the leaderboard screen · press <span class="kbd">B</span></div>

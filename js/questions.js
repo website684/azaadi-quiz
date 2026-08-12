@@ -1,5 +1,13 @@
-/* BetterPlace Independence Day Quiz — question bank
-   4 sections x 6 questions. `a` is the index of the correct option. */
+/* ===========================================================
+   BetterPlace Azaadi Quiz — question bank
+   4 sections x 6 live questions. `a` is the index of the answer.
+
+   TO SWAP A QUESTION: every section also carries a `spares` array
+   of ready-to-use extras. Move an object from `spares` into
+   `questions` (and the one you're replacing back into `spares`).
+   Only `questions` is played; `spares` is ignored by the app.
+   Keep each section at 6 so the round timings stay predictable.
+   =========================================================== */
 
 window.QUIZ = {
   title: "Azaadi Quiz",
@@ -11,7 +19,7 @@ window.QUIZ = {
       name: "The Freedom Struggle",
       tag: "1857 – 1947",
       blurb: "The people, the dates, the moments that broke an empire.",
-      accent: "#FF9933",
+      accent: "#FF9518",
       icon: "✊",
       questions: [
         {
@@ -27,16 +35,16 @@ window.QUIZ = {
           why: "Champaran, Bihar — the moment a London-trained lawyer became the Mahatma. Kheda and Bardoli came later."
         },
         {
-          q: "The 1930 Dandi March was a walk of roughly 385 km to break a British tax on what?",
-          o: ["Cotton", "Salt", "Opium", "Tea"],
+          q: "Where was Gandhi on 15 August 1947, the day the flag went up in Delhi?",
+          o: ["On the Red Fort ramparts", "In Calcutta, fasting", "At Sabarmati Ashram", "In London for the handover"],
           a: 1,
-          why: "Salt. 78 marchers left Sabarmati on 12 March 1930; Gandhi picked up a fistful of salt at Dandi on 6 April."
+          why: "He skipped the celebrations entirely — he was in Calcutta, fasting and working to stop the communal riots. The architect of independence sat out its party."
         },
         {
-          q: "Which fiery newspaper did Bal Gangadhar Tilak found to carry nationalism to Marathi readers?",
-          o: ["Kesari", "Young India", "Harijan", "Bande Mataram"],
-          a: 0,
-          why: "Kesari in Marathi, plus Mahratta in English. Young India and Harijan were Gandhi's; Bande Mataram was Aurobindo's."
+          q: "Who actually founded the Indian National Congress in 1885?",
+          o: ["Dadabhai Naoroji", "A retired British civil servant", "Bal Gangadhar Tilak", "Gopal Krishna Gokhale"],
+          a: 1,
+          why: "A.O. Hume, a Scotsman and retired Indian Civil Service officer, convened the first session in Bombay. The party that ended the Raj was started by one of its own officials."
         },
         {
           q: "After lobbing bombs in the Central Legislative Assembly in 1929, Bhagat Singh and B.K. Dutt did what?",
@@ -50,16 +58,66 @@ window.QUIZ = {
           a: 0,
           why: "Pingali Venkayya, an Andhra freedom fighter, presented his design to Gandhi in 1921. The Ashoka Chakra replaced the charkha in 1947."
         }
+      ],
+      spares: [
+        {
+          q: "The man who drew the line splitting India and Pakistan had one notable qualification. What was it?",
+          o: ["He had governed Punjab for a decade", "He had never set foot in India", "He was born in Lahore", "He was a cartographer by training"],
+          a: 1,
+          why: "Cyril Radcliffe had never visited India before being given five weeks to partition it. The Radcliffe Line displaced some 15 million people."
+        },
+        {
+          q: "The 1930 Dandi March was a walk of roughly 385 km to break a British tax on what?",
+          o: ["Cotton", "Salt", "Opium", "Tea"],
+          a: 1,
+          why: "Salt. 78 marchers left Sabarmati on 12 March 1930; Gandhi picked up a fistful of salt at Dandi on 6 April."
+        },
+        {
+          q: "Which fiery newspaper did Bal Gangadhar Tilak found to carry nationalism to Marathi readers?",
+          o: ["Kesari", "Young India", "Harijan", "Bande Mataram"],
+          a: 0,
+          why: "Kesari in Marathi, plus Mahratta in English. Young India and Harijan were Gandhi's; Bande Mataram was Aurobindo's."
+        },
+        {
+          q: "Who first unfurled an Indian flag on foreign soil, at Stuttgart in 1907?",
+          o: ["Madam Bhikaji Cama", "Sarojini Naidu", "Annie Besant", "Kasturba Gandhi"],
+          a: 0,
+          why: "Bhikaji Cama raised it at the International Socialist Congress, calling on the world to salute the flag of Indian independence."
+        },
+        {
+          q: "“Swaraj is my birthright, and I shall have it.” Whose line?",
+          o: ["Bal Gangadhar Tilak", "Lala Lajpat Rai", "Motilal Nehru", "Bipin Chandra Pal"],
+          a: 0,
+          why: "Tilak — the man the British called “the father of Indian unrest”."
+        },
+        {
+          q: "Where were Savarkar, Sen and hundreds of other revolutionaries jailed, in the place they called Kala Pani?",
+          o: ["Cellular Jail, Port Blair", "Alipore Jail, Calcutta", "Yerwada Jail, Pune", "Lahore Central Jail"],
+          a: 0,
+          why: "The Cellular Jail in the Andamans — “black water”, because a sentence there meant crossing an ocean you'd probably never cross back."
+        },
+        {
+          q: "Who wrote Vande Mataram?",
+          o: ["Rabindranath Tagore", "Bankim Chandra Chatterjee", "Kavi Pradeep", "Muhammad Iqbal"],
+          a: 1,
+          why: "Bankim Chandra Chatterjee, in his 1882 novel Anandamath. Tagore wrote Jana Gana Mana; Iqbal wrote Saare Jahan Se Achcha."
+        }
       ]
     },
     {
       id: "since47",
-      name: "79 Years of Independence",
+      name: "80 Years of Freedom",
       tag: "1947 – 2026",
       blurb: "Everything we built after the flag went up.",
-      accent: "#4DA3FF",
+      accent: "#32CAD4",
       icon: "🇮🇳",
       questions: [
+        {
+          q: "At the 1948 London Olympics — our first as a free country — India won hockey gold by beating whom in the final?",
+          o: ["Pakistan", "Great Britain", "The Netherlands", "Australia"],
+          a: 1,
+          why: "India beat Great Britain 4–0 at Wembley, barefoot players and all. Winning your first gold as a free nation against your former ruler, on their turf, is about as good as scripts get."
+        },
         {
           q: "Which year did Manmohan Singh's budget throw open the Indian economy?",
           o: ["1985", "1991", "1996", "2000"],
@@ -73,16 +131,10 @@ window.QUIZ = {
           why: "19 December 1961, via Operation Vijay — a full 14 years after the British left."
         },
         {
-          q: "India's first satellite, Aryabhata, went up in which year?",
-          o: ["1969", "1975", "1980", "1984"],
+          q: "India's Mars Orbiter Mission set a record no other country holds. What was it?",
+          o: ["First to orbit Mars", "First to succeed at Mars on its maiden attempt", "First to land on Mars", "First to photograph both Martian moons"],
           a: 1,
-          why: "19 April 1975 — launched on a Soviet rocket. India's own SLV-3 put Rohini in orbit in 1980."
-        },
-        {
-          q: "M.S. Swaminathan is the name behind which transformation?",
-          o: ["The White Revolution", "The Green Revolution", "The IT boom", "The Blue Revolution"],
-          a: 1,
-          why: "Green Revolution — high-yield wheat that turned a famine-prone country into a grain exporter. White Revolution (milk) was Verghese Kurien."
+          why: "Mangalyaan reached Mars orbit in 2014 first try — the US, USSR and Europe all failed at least once. It cost about ₹450 crore, less than many Hollywood space films."
         },
         {
           q: "Chandrayaan-3's soft landing in August 2023 made India the how-many-th country to land on the Moon?",
@@ -96,6 +148,50 @@ window.QUIZ = {
           a: 2,
           why: "2016, built by NPCI. It now clears more monthly transactions than most countries' entire card networks."
         }
+      ],
+      spares: [
+        {
+          q: "India's first man in space radioed home in 1984. Asked how India looked from up there, he quoted a song. Who was he?",
+          o: ["Rakesh Sharma", "Ravish Malhotra", "Kalpana Chawla", "Vikram Sarabhai"],
+          a: 0,
+          why: "Rakesh Sharma told Indira Gandhi “Saare Jahan Se Achcha” — the best answer anyone has ever given to a Prime Minister."
+        },
+        {
+          q: "M.S. Swaminathan is the name behind which transformation?",
+          o: ["The White Revolution", "The Green Revolution", "The IT boom", "The Blue Revolution"],
+          a: 1,
+          why: "Green Revolution — high-yield wheat that turned a famine-prone country into a grain exporter. White Revolution (milk) was Verghese Kurien."
+        },
+        {
+          q: "In 2017 ISRO set a world record with a single PSLV launch. What did it do?",
+          o: ["Put 104 satellites in orbit at once", "Reused a rocket stage", "Launched two rockets in a day", "Landed a booster at sea"],
+          a: 0,
+          why: "104 satellites from one rocket, smashing Russia's record of 37. Most were tiny foreign cubesats — India had become the world's cheapest ride to orbit."
+        },
+        {
+          q: "India's first satellite, Aryabhata, went up in which year?",
+          o: ["1969", "1975", "1980", "1984"],
+          a: 1,
+          why: "19 April 1975 — launched on a Soviet rocket. India's own SLV-3 put Rohini in orbit in 1980."
+        },
+        {
+          q: "Which state joined the Indian Union in 1975 after a referendum, becoming the 22nd state?",
+          o: ["Sikkim", "Nagaland", "Goa", "Arunachal Pradesh"],
+          a: 0,
+          why: "Sikkim — until then a protectorate ruled by a Chogyal."
+        },
+        {
+          q: "Our Constitution holds a world record. Which one?",
+          o: ["Oldest written constitution", "Longest written constitution", "Most amended constitution", "Shortest preamble"],
+          a: 1,
+          why: "The longest written constitution of any sovereign country. It took the Constituent Assembly 2 years, 11 months and 18 days, and was handwritten in both Hindi and English."
+        },
+        {
+          q: "Which Indian city opened the country's first metro, back in 1984?",
+          o: ["Mumbai", "Delhi", "Kolkata", "Chennai"],
+          a: 2,
+          why: "Kolkata, 16 years before Delhi's. The first stretch was all of 3.4 km."
+        }
       ]
     },
     {
@@ -103,7 +199,7 @@ window.QUIZ = {
       name: "Bollywood ka Tiranga",
       tag: "Reel patriotism",
       blurb: "Goosebumps, slow-motion flags and one very famous cricket match.",
-      accent: "#FF5C8A",
+      accent: "#E8503F",
       icon: "🎬",
       questions: [
         {
@@ -119,16 +215,16 @@ window.QUIZ = {
           why: "Border — 120 Indian soldiers holding a desert post against a Pakistani armoured column in the 1971 war."
         },
         {
-          q: "Who played the title role in The Legend of Bhagat Singh (2002)?",
-          o: ["Bobby Deol", "Sunny Deol", "Ajay Devgn", "Manoj Bajpayee"],
-          a: 2,
-          why: "Ajay Devgn, and it won him a National Award. Manoj Kumar had played Bhagat Singh back in Shaheed (1965)."
+          q: "“How's the josh?” came from which 2019 film?",
+          o: ["Uri: The Surgical Strike", "Kesari", "Shershaah", "Raazi"],
+          a: 0,
+          why: "Uri. The line escaped the cinema entirely and turned up in offices, school assemblies and at least one Prime Ministerial speech."
         },
         {
-          q: "“Ae Mere Watan Ke Logon” was written after which war?",
-          o: ["1947 Kashmir conflict", "1962 India–China war", "1965 India–Pakistan war", "1971 Bangladesh war"],
+          q: "Which song won India its second Oscar for Best Original Song, in 2023?",
+          o: ["Jai Ho, from Slumdog Millionaire", "Naatu Naatu, from RRR", "Chaiyya Chaiyya, from Dil Se", "Kal Ho Naa Ho"],
           a: 1,
-          why: "Kavi Pradeep wrote it after the 1962 war; Lata Mangeshkar sang it live in 1963 and reportedly left Nehru in tears."
+          why: "Naatu Naatu from RRR — the first song from an Indian film to win it. A.R. Rahman's Jai Ho took the 2009 award, but for a British production."
         },
         {
           q: "In Swades, where is Shah Rukh Khan's Mohan Bhargava working before he comes home?",
@@ -142,14 +238,58 @@ window.QUIZ = {
           a: 1,
           why: "They play Bhagat Singh, Chandra Shekhar Azad, Ashfaqulla Khan and company in a documentary — and then start living it."
         }
+      ],
+      spares: [
+        {
+          q: "Manoj Kumar made so many patriotic films that the country gave him a nickname. Which?",
+          o: ["Bharat Kumar", "Deshbhakt Babu", "Tiranga Kumar", "Shaheed Saab"],
+          a: 0,
+          why: "Bharat Kumar — he played a character called Bharat so often the name stuck for life."
+        },
+        {
+          q: "Richard Attenborough's Gandhi (1982) won how many Oscars?",
+          o: ["3", "5", "8", "11"],
+          a: 2,
+          why: "Eight, including Best Picture and Best Actor for Ben Kingsley, who was half Gujarati and largely unknown at the time."
+        },
+        {
+          q: "Kesari (2019) retold the Battle of Saragarhi, where 21 Sikh soldiers held off how many attackers?",
+          o: ["About 200", "About 1,000", "About 10,000", "About 50,000"],
+          a: 2,
+          why: "Twenty-one against roughly ten thousand Afridi and Orakzai tribesmen in 1897. All 21 died; all 21 were decorated."
+        },
+        {
+          q: "Which film gave us “Mere Desh Ki Dharti”?",
+          o: ["Upkar", "Purab Aur Paschim", "Kranti", "Shaheed"],
+          a: 0,
+          why: "Upkar (1967), sung by Mahendra Kapoor — and the film that started the whole Bharat Kumar phenomenon."
+        },
+        {
+          q: "“Ae Mere Watan Ke Logon” was written after which war?",
+          o: ["1947 Kashmir conflict", "1962 India–China war", "1965 India–Pakistan war", "1971 Bangladesh war"],
+          a: 1,
+          why: "Kavi Pradeep wrote it after the 1962 war; Lata Mangeshkar sang it live in 1963 and reportedly left Nehru in tears."
+        },
+        {
+          q: "Who played the title role in The Legend of Bhagat Singh (2002)?",
+          o: ["Bobby Deol", "Sunny Deol", "Ajay Devgn", "Manoj Bajpayee"],
+          a: 2,
+          why: "Ajay Devgn, and it won him a National Award. Manoj Kumar had played Bhagat Singh back in Shaheed (1965)."
+        },
+        {
+          q: "Sardar Udham (2021) follows a man who waited 21 years to avenge which atrocity?",
+          o: ["The Jallianwala Bagh massacre", "The Chauri Chaura killings", "The Bengal famine", "The Quit India crackdown"],
+          a: 0,
+          why: "Udham Singh tracked Michael O'Dwyer to London and shot him in 1940, 21 years after Jallianwala Bagh."
+        }
       ]
     },
     {
       id: "fun",
       name: "India, Ranked",
       tag: "Bragging rights",
-      blurb: "Where we top the charts, and one question almost everybody gets wrong.",
-      accent: "#138808",
+      blurb: "Where we top the charts, and a few questions almost everybody gets wrong.",
+      accent: "#3DBE7B",
       icon: "🏆",
       questions: [
         {
@@ -159,22 +299,54 @@ window.QUIZ = {
           why: "Trick question — India has never declared a national game. The government confirmed it in a 2012 RTI reply. Hockey is a very persistent myth."
         },
         {
+          q: "The word “shampoo” came into English from India. From which word?",
+          o: ["“Champo”, to massage", "“Sabun”, soap", "“Shanti”, calm", "“Chai”, to steep"],
+          a: 0,
+          why: "From Hindi chāmpo — the head massage colonial officers got in Bengal and took home with them. English also owes us bungalow, pyjama, shampoo, loot and juggernaut."
+        },
+        {
           q: "India is the world's largest producer of which of these?",
           o: ["Milk", "Coffee", "Palm oil", "Soybeans"],
           a: 0,
           why: "Milk — roughly a quarter of global output, and we've held the top spot since 1998. Also #1 in pulses, jute, spices and bananas."
         },
         {
-          q: "Who won India's first individual Olympic gold medal?",
-          o: ["Neeraj Chopra", "Abhinav Bindra", "Sushil Kumar", "Leander Paes"],
-          a: 1,
-          why: "Abhinav Bindra, 10m air rifle, Beijing 2008. Neeraj Chopra's javelin gold came in Tokyo 2020 (held 2021)."
+          q: "Bengaluru's name is widely said to come from a local phrase meaning what?",
+          o: ["Town of boiled beans", "City of gardens", "Place of victory", "Land of red soil"],
+          a: 0,
+          why: "Benda kaalu ooru — “town of boiled beans”, from the tale of a lost king fed beans by an old woman. The Silicon Valley of India is named after a bowl of legumes."
         },
         {
-          q: "The Statue of Unity, the tallest statue on Earth, depicts whom?",
-          o: ["Sardar Vallabhbhai Patel", "Mahatma Gandhi", "Chhatrapati Shivaji", "B.R. Ambedkar"],
+          q: "How many spokes does the Ashoka Chakra on our flag have?",
+          o: ["12", "18", "24", "36"],
+          a: 2,
+          why: "24 — one for each hour, a wheel that should never stop turning. It replaced Gandhi's charkha on the flag in 1947."
+        },
+        {
+          q: "Which Indian event is recognised as the largest gathering of humans anywhere on Earth?",
+          o: ["Kumbh Mela", "Republic Day parade", "Pushkar Fair", "Durga Puja in Kolkata"],
           a: 0,
-          why: "Sardar Patel, 182 metres in Gujarat — nearly twice the Statue of Liberty. Unveiled in 2018."
+          why: "The Kumbh Mela — hundreds of millions of pilgrims across a few weeks. Visible from space, and a case study in crowd logistics."
+        }
+      ],
+      spares: [
+        {
+          q: "MG Road, right outside this office, was called something else under the British. What?",
+          o: ["South Parade", "Queen's Walk", "Victoria Mile", "Cantonment Row"],
+          a: 0,
+          why: "South Parade, the promenade of the Bangalore Cantonment. It was renamed after Mahatma Gandhi in 1948."
+        },
+        {
+          q: "Which everyday board game was invented in India as a lesson in karma?",
+          o: ["Snakes and Ladders", "Ludo", "Carrom", "Chinese Checkers"],
+          a: 0,
+          why: "Moksha Patam — ladders were virtues, snakes were vices, and the goal was liberation. Chess (chaturanga) is ours too."
+        },
+        {
+          q: "Rabindranath Tagore wrote India's national anthem. Which other country's did he also write?",
+          o: ["Sri Lanka", "Nepal", "Bangladesh", "Myanmar"],
+          a: 2,
+          why: "Bangladesh's Amar Shonar Bangla. He is the only person to have written the national anthem of two sovereign nations."
         },
         {
           q: "India tops the world in receiving what, at over $100 billion a year?",
@@ -183,10 +355,28 @@ window.QUIZ = {
           why: "Remittances. Indians working overseas send home more than any other diaspora on the planet — we crossed $100bn in 2022."
         },
         {
-          q: "Which Indian event is recognised as the largest gathering of humans anywhere on Earth?",
-          o: ["Kumbh Mela", "Republic Day parade", "Pushkar Fair", "Durga Puja in Kolkata"],
+          q: "Who won India's first individual Olympic gold medal?",
+          o: ["Neeraj Chopra", "Abhinav Bindra", "Sushil Kumar", "Leander Paes"],
+          a: 1,
+          why: "Abhinav Bindra, 10m air rifle, Beijing 2008. Neeraj Chopra's javelin gold came in Tokyo 2020 (held 2021)."
+        },
+        {
+          q: "How many languages are listed in the Eighth Schedule of the Constitution?",
+          o: ["14", "18", "22", "30"],
+          a: 2,
+          why: "22 scheduled languages — and over 120 more spoken by at least 10,000 people each. India has no single national language."
+        },
+        {
+          q: "The Statue of Unity, the tallest statue on Earth, depicts whom?",
+          o: ["Sardar Vallabhbhai Patel", "Mahatma Gandhi", "Chhatrapati Shivaji", "B.R. Ambedkar"],
           a: 0,
-          why: "The Kumbh Mela — hundreds of millions of pilgrims across a few weeks. Visible from space, and a case study in crowd logistics."
+          why: "Sardar Patel, 182 metres in Gujarat — nearly twice the Statue of Liberty. Unveiled in 2018."
+        },
+        {
+          q: "India's national aquatic animal is which unlikely creature?",
+          o: ["The Ganges river dolphin", "The Olive Ridley turtle", "The Indian mackerel", "The mugger crocodile"],
+          a: 0,
+          why: "The Ganges river dolphin, declared in 2009. It is functionally blind and navigates entirely by echolocation."
         }
       ]
     }
