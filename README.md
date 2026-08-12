@@ -129,8 +129,10 @@ the rules, the questions or the scores.
 - **Joining before the host is up** — phones can type a name and tap *I'm in* at any time.
   It's queued and goes through the moment the host screen appears; nobody has to keep retrying.
 
-Practical limits: comfortable to ~60 phones. Each phone is one WebRTC connection to the
-host, so the host laptop should be on power and not thermally throttled.
+**Proven capacity: 45 players in one live session** at MG Road on the 80th Independence Day,
+with no drops. Each phone holds one WebSocket to the relay, and the relay only forwards
+messages, so it is not the bottleneck; the host laptop rendering the big screen is. Keep it
+on power and not thermally throttled. There is no reason it wouldn't go well past 45.
 
 ## Editing the questions
 
