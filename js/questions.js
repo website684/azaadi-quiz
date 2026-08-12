@@ -125,10 +125,10 @@ window.QUIZ = {
           why: "July 1991. Licence Raj dismantled, rupee devalued, foreign investment let in — the budget that built modern corporate India."
         },
         {
-          q: "Goa stopped being a Portuguese colony in which year?",
-          o: ["1947", "1954", "1961", "1975"],
-          a: 2,
-          why: "19 December 1961, via Operation Vijay — a full 14 years after the British left."
+          q: "The world's longest railway platform is in which Indian state?",
+          o: ["Uttar Pradesh", "Karnataka", "West Bengal", "Maharashtra"],
+          a: 1,
+          why: "Hubballi, Karnataka — 1,507 metres, Guinness-certified in 2023, taking the record from Gorakhpur. Indian Railways moves some 2.4 crore people a day and remains one of the world's largest employers."
         },
         {
           q: "India's Mars Orbiter Mission set a record no other country holds. What was it?",
@@ -191,6 +191,12 @@ window.QUIZ = {
           o: ["Mumbai", "Delhi", "Kolkata", "Chennai"],
           a: 2,
           why: "Kolkata, 16 years before Delhi's. The first stretch was all of 3.4 km."
+        },
+        {
+          q: "Goa stopped being a Portuguese colony in which year?",
+          o: ["1947", "1954", "1961", "1975"],
+          a: 2,
+          why: "19 December 1961, via Operation Vijay — a full 14 years after the British left."
         }
       ]
     },
@@ -305,10 +311,10 @@ window.QUIZ = {
           why: "From Hindi chāmpo — the head massage colonial officers got in Bengal and took home with them. English also owes us bungalow, pyjama, shampoo, loot and juggernaut."
         },
         {
-          q: "India is the world's largest producer of which of these?",
-          o: ["Milk", "Coffee", "Palm oil", "Soybeans"],
+          q: "Until the early 1700s, India was the world's only source of one luxury. Which?",
+          o: ["Diamonds", "Silk", "Gold", "Pearls"],
           a: 0,
-          why: "Milk — roughly a quarter of global output, and we've held the top spot since 1998. Also #1 in pulses, jute, spices and bananas."
+          why: "Every diamond in the world came from India — mostly Golconda — until Brazil's finds in the 1720s. The Koh-i-Noor is a Golconda stone."
         },
         {
           q: "Bengaluru's name is widely said to come from a local phrase meaning what?",
@@ -379,22 +385,16 @@ window.QUIZ = {
           why: "The Ganges river dolphin, declared in 2009. It is functionally blind and navigates entirely by echolocation."
         },
         {
+          q: "India is the world's largest producer of which of these?",
+          o: ["Milk", "Coffee", "Palm oil", "Soybeans"],
+          a: 0,
+          why: "Milk — roughly a quarter of global output, and we've held the top spot since 1998. Also #1 in pulses, jute, spices and bananas."
+        },
+        {
           q: "India is the only country on Earth where two particular big cats both live in the wild. Which?",
           o: ["Lions and tigers", "Cheetahs and leopards", "Jaguars and tigers", "Snow leopards and lions"],
           a: 0,
           why: "Asiatic lions in Gir, tigers almost everywhere else. Nowhere else on the planet has wild populations of both."
-        },
-        {
-          q: "Until the early 1700s, India was the world's only source of one luxury. Which?",
-          o: ["Diamonds", "Silk", "Gold", "Pearls"],
-          a: 0,
-          why: "Every diamond in the world came from India — mostly Golconda — until Brazil's finds in the 1720s. The Koh-i-Noor is a Golconda stone."
-        },
-        {
-          q: "The world's longest railway platform is in which state?",
-          o: ["Uttar Pradesh", "Karnataka", "West Bengal", "Maharashtra"],
-          a: 1,
-          why: "Hubballi, Karnataka — 1,507 metres, certified by Guinness in 2023. It took the record from Gorakhpur."
         },
         {
           q: "India has a floating post office. Where?",
