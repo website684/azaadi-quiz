@@ -422,6 +422,9 @@ body {
 .pod.p2 { height: min(244px, 33vh); border-top: 5px solid var(--flag-white); animation-delay: 0.2s; }
 .pod.p3 { height: min(210px, 28vh); border-top: 5px solid var(--flag-green); animation-delay: 0.05s; }
 
+.podium-actions { display: flex; gap: 12px; flex-wrap: wrap; justify-content: center; flex: 0 0 auto; }
+.podium-actions .btn { padding: 13px 24px; font-size: 14.5px; }
+
 .h-foot {
   flex: 0 0 auto;
   display: flex; align-items: center; justify-content: space-between;

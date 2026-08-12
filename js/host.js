@@ -618,7 +618,7 @@
         "</div>";
     }).join("");
     $("chipSection").textContent = "Podium";
-    $("btnNext").textContent = "Done";
+    $("btnNext").textContent = "Play again →";
     $("footNote").textContent = "Jai Hind 🇮🇳";
     show("podium");
     confetti();
@@ -688,8 +688,63 @@
     }
   }
 
-  $("btnNext").addEventListener("click", next);
+  /* ===========================================================
+     Starting another game
+
+     The podium used to be a dead end — the only way on was to edit the
+     URL, which nobody should have to do mid-event. This resets in place
+     and keeps the SAME room code and the same open sockets, so nobody
+     rescans the QR or retypes their name. In V2 it also draws a fresh
+     set of questions, so a rematch isn't the same quiz.
+     =========================================================== */
+  function newGame(opts) {
+    opts = opts || {};
+    stopTimer();
+    accepting = false;
+    phase = "lobby";
+    cursor = -1;
+    pendingSection = 0;
+    lastBoard = null;
+    revealAt = 0;
+    lastAdvance = Date.now();
+
+    if (opts.clearPlayers) {
+      Object.keys(players).forEach(function (k) { delete players[k]; });
+    } else {
+      Object.keys(players).forEach(function (k) {
+        var p = players[k];
+        p.pts = 0; p.correct = 0; p.streak = 0; p.best = 0; p.answers = {};
+      });
+    }
+
+    // V2 is meant to differ every session, so a rematch rerolls the questions.
+    if (MODE === 2) buildFlat(pickSelection());
+
+    persist();
+
+    document.documentElement.style.setProperty("--accent", "#ff9518");
+    $("chipSection").textContent = "Lobby";
+    $("chipProgress").textContent = "— / —";
+    $("btnNext").textContent = "Start the quiz →";
+    show("lobby");
+    paintLobby();
+    paintRoom();
+    $("footNote").textContent = opts.clearPlayers
+      ? "Fresh game — room " + roomCode + " still open, waiting for players to scan."
+      : "Fresh game — same room, everyone still connected. Scores reset to zero.";
+
+    // Send phones back to the waiting room with a clean slate.
+    broadcast({ t: "reset", clearName: !!opts.clearPlayers });
+  }
+
+  $("btnNext").addEventListener("click", function () {
+    // At the podium the primary button starts another game rather than advancing.
+    if (phase === "podium") return newGame({ keepPlayers: true });
+    next();
+  });
   $("btnBack").addEventListener("click", back);
+  $("btnAgain").addEventListener("click", function () { newGame({ keepPlayers: true }); });
+  $("btnFresh").addEventListener("click", function () { newGame({ clearPlayers: true }); });
 
   document.addEventListener("keydown", function (e) {
     if (e.target && /INPUT|TEXTAREA/.test(e.target.tagName)) return;
@@ -699,6 +754,10 @@
     else if (e.key === "ArrowLeft") { e.preventDefault(); back(); }
     else if (k === "r") { if (phase === "question") doReveal(); }
     else if (k === "b") { if (cursor >= 0) showBoard(cursor === FLAT.length - 1); }
+    else if (k === "n") {
+      // Only from the podium, so a stray N can't wipe a game in progress.
+      if (phase === "podium") newGame({ keepPlayers: true });
+    }
     else if (k === "f") {
       if (document.fullscreenElement) document.exitFullscreen();
       else document.documentElement.requestFullscreen();

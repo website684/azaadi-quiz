@@ -197,6 +197,26 @@
     // The host doesn't recognise our socket — identify ourselves again.
     if (m.t === "rejoin") { flushJoin(); return; }
 
+    /* The host started another game on the same room. Stay connected and
+       keep our name; just clear the score and wait for question one. */
+    if (m.t === "reset") {
+      clearInterval(tick);
+      current = null;
+      locked = null;
+      setPts(0);
+      if (m.clearName) {
+        joined = false;
+        wantsIn = false;
+        show("pJoin");
+        status("ok", "new game in room " + room + " — enter your name");
+      } else {
+        show("pWait");
+        $("waitH").textContent = "New game starting.";
+        $("waitP").textContent = "Scores are back to zero. Same seat, same name — watch the big screen.";
+      }
+      return;
+    }
+
     if (m.t === "reveal") { renderReveal(m); return; }
     if (m.t === "board") { renderBoard(m); return; }
     if (m.t === "final") { renderFinal(m); return; }

@@ -70,6 +70,13 @@ links). `GET /healthz` returns a JSON heartbeat for uptime checks.
    keypress can't skip it; the footer says "Showing the answer — hold on…" while held.
    Then advance to the leaderboard, and on to the next question.
 6. After Q24 you get the podium, with confetti.
+7. **To run it again**, use the buttons on the podium — no URL editing, no rescanning:
+   - **Play again — same players** (or press `N`): keeps the same room code and the same
+     connected phones, resets every score to zero, and in V2 draws a fresh set of questions.
+     Players keep their names and stay in their seats.
+   - **New group (clear players)**: same room stays open, but the roster is emptied and
+     phones go back to the name screen with their previous name pre-filled. Use this when
+     a different set of people is about to play.
 
 ### Host controls
 
@@ -79,6 +86,7 @@ links). `GET /healthz` returns a JSON heartbeat for uptime checks.
 | `←` | Step back |
 | `R` | Reveal the answer immediately |
 | `B` | Jump to the leaderboard |
+| `N` | Play again (podium only, so a stray press can't wipe a live game) |
 | `F` | Fullscreen |
 
 The two buttons at bottom-right do the same as `Space` and `←`.
