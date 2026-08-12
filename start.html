@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta name="robots" content="noindex, nofollow" />
+<title>Azaadi Quiz · Pick a version · BetterPlace</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700;800&family=Inter:wght@400;600;700;800;900&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="css/quiz.css" />
+<style>
+  body { overflow-y: auto; }
+  .pick-shell {
+    position: relative; z-index: 1; min-height: 100vh;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    padding: 40px 24px; max-width: 1080px; margin: 0 auto; gap: 34px;
+  }
+  .pick-head { text-align: center; }
+  .pick-head h1 {
+    font-family: var(--disp); font-weight: 800; letter-spacing: -0.035em;
+    font-size: clamp(30px, 4.4vw, 52px); line-height: 1.04; margin-top: 20px;
+  }
+  .pick-head h1 .hl {
+    background: linear-gradient(100deg, var(--saffron), var(--bp-yellow) 50%, var(--flag-green));
+    -webkit-background-clip: text; background-clip: text; color: transparent;
+  }
+  .pick-head p { margin-top: 14px; color: var(--muted); font-size: 16px; line-height: 1.6; }
+  .cards { display: grid; grid-template-columns: 1fr 1fr; gap: 22px; width: 100%; }
+  @media (max-width: 860px) { .cards { grid-template-columns: 1fr; } }
+  .vcard {
+    display: flex; flex-direction: column; gap: 14px;
+    padding: 30px 28px 28px;
+    border: 1px solid var(--line); border-radius: 22px;
+    background: linear-gradient(170deg, rgba(33, 66, 185, 0.26), rgba(12, 20, 66, 0.8));
+    text-decoration: none; color: var(--text);
+    transition: transform 0.16s ease, border-color 0.16s ease;
+  }
+  .vcard:hover { transform: translateY(-4px); border-color: rgba(255, 255, 255, 0.28); }
+  .vcard.v1 { border-top: 5px solid var(--saffron); }
+  .vcard.v2 { border-top: 5px solid var(--bp-teal); }
+  .vcard h2 { font-family: var(--disp); font-size: 27px; font-weight: 800; letter-spacing: -0.02em; }
+  .vcard .tagline { font-family: var(--mono); font-size: 11px; letter-spacing: 0.16em; text-transform: uppercase; color: var(--muted); }
+  .vcard ul { list-style: none; display: flex; flex-direction: column; gap: 9px; margin-top: 4px; }
+  .vcard li { font-size: 14.5px; line-height: 1.5; color: #d6dffa; padding-left: 20px; position: relative; }
+  .vcard li::before { content: "→"; position: absolute; left: 0; color: var(--bp-yellow); font-weight: 800; }
+  .vcard .go {
+    margin-top: 10px; align-self: flex-start;
+    background: var(--bp-yellow); color: #241a00;
+    font-weight: 800; font-size: 15px; padding: 13px 24px; border-radius: 13px;
+  }
+  .vcard.v2 .go { background: var(--bp-teal); color: #052026; }
+  .note {
+    font-size: 13.5px; color: var(--muted); line-height: 1.65;
+    border-left: 3px solid var(--saffron); padding: 4px 0 4px 16px; max-width: 760px;
+  }
+  .note b { color: var(--text); }
+  .foot-links { display: flex; gap: 18px; flex-wrap: wrap; justify-content: center; font-size: 13px; }
+  .foot-links a { color: var(--bp-yellow); font-weight: 700; text-decoration: none; }
+  .foot-links a:hover { text-decoration: underline; }
+</style>
+</head>
+<body>
+<div class="bg"></div>
+
+<div class="pick-shell">
+  <div class="pick-head">
+    <img class="flagmark flag-lg" src="img/flag.svg" alt="Flag of India" style="margin:0 auto" />
+    <h1>Azaadi Quiz — pick a <span class="hl">version</span></h1>
+    <p>Both play identically: 4 rounds, 6 questions each, 30 seconds a question, live leaderboard.
+      The only difference is which questions come up.</p>
+    <div class="tri-rule"><i></i><i></i><i></i></div>
+  </div>
+
+  <div class="cards">
+    <a class="vcard v1" href="host.html">
+      <div class="tagline">Version 1 · the main event</div>
+      <h2>Fixed set</h2>
+      <ul>
+        <li>The same 24 authored questions, in the same order, every single time</li>
+        <li>Curated so each round builds — the trick question lands last</li>
+        <li>Use this for the Independence Day session itself</li>
+      </ul>
+      <span class="go">Run Version 1 →</span>
+    </a>
+
+    <a class="vcard v2" href="host.html?v=2">
+      <div class="tagline">Version 2 · replayable</div>
+      <h2>Shuffled set</h2>
+      <ul>
+        <li>Draws a fresh six per round from the whole bank at every session</li>
+        <li>Same four rounds, so the structure and difficulty curve hold</li>
+        <li>Use it for a second group, another floor, or a rematch</li>
+      </ul>
+      <span class="go">Run Version 2 →</span>
+    </a>
+  </div>
+
+  <p class="note">
+    <b>Before you start:</b> add <b>?new=1</b> to wipe any half-finished game and mint a new room code
+    (for example <b>host.html?v=2&amp;new=1</b>). Add <b>?room=AZAD</b> to pin the code so QR posters can be
+    printed in advance. Each version keeps its own saved game, so a V2 run can never disturb a V1 one —
+    and if the host tab crashes, reopening it restores the same questions and scores.
+  </p>
+
+  <div class="foot-links">
+    <a href="index.html">Player view</a>
+    <a href="host.html?new=1">V1, fresh game</a>
+    <a href="host.html?v=2&amp;new=1">V2, fresh game</a>
+    <a href="README.md">Run-day guide</a>
+  </div>
+
+  <img class="bp-logo" src="img/betterplace-logo-white.svg" alt="BetterPlace" style="opacity:.7" />
+</div>
+</body>
+</html>

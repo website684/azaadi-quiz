@@ -1,8 +1,16 @@
 /* ===========================================================
    Azaadi Quiz — HOST (big screen). Authoritative game server.
-   The host tab owns all state; phones are thin clients over
-   WebRTC (PeerJS). Answer times are stamped on receipt here,
-   so nobody's phone clock can cheat the leaderboard.
+   The host tab owns all state; phones are thin clients over the
+   relay. Answer times are stamped on receipt here, so nobody's
+   phone clock can cheat the leaderboard.
+
+   TWO VERSIONS, one codebase:
+     host.html        Version 1 — the fixed, authored set. Never
+                      changes, so every run is identical.
+     host.html?v=2    Version 2 — draws a fresh six per round from
+                      the whole bank each session, for repeat plays.
+   The chosen set is saved with the game, so a crash recovery in
+   V2 restores the same questions rather than reshuffling.
    =========================================================== */
 (function () {
   "use strict";
@@ -14,13 +22,52 @@
   var KEYS = ["A", "B", "C", "D"];
   var ALPHA = "23456789ABCDEFGHJKLMNPQRSTUVWXYZ";
 
-  /* ---------- flatten the question bank ---------- */
-  var FLAT = [];
-  Q.sections.forEach(function (sec, si) {
-    sec.questions.forEach(function (q, qi) {
-      FLAT.push({ si: si, qi: qi, sec: sec, q: q, n: FLAT.length });
+  /* ---------- version + question selection ---------- */
+  var MODE = /[?&]v=2(&|$)/.test(location.search) ? 2 : 1;
+  var PER_ROUND = 6;
+
+  /* Every question a round could ask: the authored six plus its spares.
+     Order is stable, so an index into this pool is a durable id we can
+     write into the save file. */
+  function pool(sec) { return sec.questions.concat(sec.spares || []); }
+
+  function pickSelection() {
+    return Q.sections.map(function (sec) {
+      if (MODE === 1) {
+        // V1 is frozen — the authored six, in the authored order.
+        return sec.questions.map(function (_, i) { return i; });
+      }
+      var idx = pool(sec).map(function (_, i) { return i; });
+      for (var i = idx.length - 1; i > 0; i--) {        // Fisher–Yates
+        var j = Math.floor(Math.random() * (i + 1));
+        var t = idx[i]; idx[i] = idx[j]; idx[j] = t;
+      }
+      return idx.slice(0, Math.min(PER_ROUND, idx.length));
     });
-  });
+  }
+
+  var FLAT = [];
+  var selection = null;
+
+  function buildFlat(sel) {
+    selection = sel;
+    FLAT = [];
+    Q.sections.forEach(function (sec, si) {
+      var p = pool(sec);
+      (sel[si] || []).forEach(function (pi) {
+        var q = p[pi];
+        if (q) FLAT.push({ si: si, qi: FLAT.length, sec: sec, q: q, n: FLAT.length });
+      });
+    });
+    // qi should count within the round, not across the whole quiz
+    var perRound = {};
+    FLAT.forEach(function (f) {
+      perRound[f.si] = (perRound[f.si] || 0);
+      f.qi = perRound[f.si]++;
+    });
+  }
+
+  function roundSize(si) { return (selection && selection[si] ? selection[si].length : PER_ROUND); }
 
   /* ---------- DOM ---------- */
   var $ = function (id) { return document.getElementById(id); };
@@ -60,12 +107,13 @@
      reconnect on their own and carry on.
      Start a genuinely new game with host.html?new=1
      =========================================================== */
-  var SAVE = "azaadi.host.v1";
+  var SAVE = "azaadi.host.mode" + MODE;
 
   function persist() {
     try {
       localStorage.setItem(SAVE, JSON.stringify({
         room: roomCode, cursor: cursor, pendingSection: pendingSection,
+        mode: MODE, selection: selection,
         savedAt: Date.now(),
         players: Object.keys(players).map(function (k) {
           var p = players[k];
@@ -97,6 +145,13 @@
     if (saved && saved.savedAt && Date.now() - saved.savedAt > 6 * 3600e3) saved = null;
     // A save from a different room belongs to another game; don't graft it on.
     if (saved && forced && saved.room !== forced.toUpperCase()) saved = null;
+    // Never load a V1 save into a V2 session or vice versa.
+    if (saved && saved.mode && saved.mode !== MODE) saved = null;
+
+    /* Restore the exact question set that was in play — answers are keyed
+       by position, so reshuffling on recovery would misattribute scores. */
+    buildFlat(saved && saved.selection ? saved.selection : pickSelection());
+
     if (saved && saved.room) {
       roomCode = saved.room;
       (saved.players || []).forEach(function (s) {
@@ -112,13 +167,20 @@
       roomCode = forced ? forced.toUpperCase() : makeCode();
     }
 
+    /* Write the save immediately, so the chosen question set is locked to
+       this room from the very start. Without this, a V2 host that crashed
+       before the first answer would come back with a different set. */
+    persist();
+
     openPeer();
 
     // Resume onto the leaderboard for wherever we left off.
     if (cursor >= 0) {
       showBoard(cursor === FLAT.length - 1);
-      $("footNote").textContent = "Recovered " + countPlayers() +
-        " player scores from question " + (cursor + 1) + " — phones are reconnecting.";
+      var n = countPlayers();
+      $("footNote").textContent = "↺ Recovered game — " + n + " player" +
+        (n === 1 ? "" : "s") + ", resuming after question " + (cursor + 1) +
+        " of " + FLAT.length + ". Press Next to carry on.";
     }
   }
 
@@ -370,7 +432,7 @@
     $("secName").textContent = sec.name;
     $("secBlurb").textContent = sec.blurb;
     $("chipSection").textContent = "Round " + (si + 1);
-    $("chipProgress").textContent = sec.questions.length + " questions";
+    $("chipProgress").textContent = roundSize(si) + " questions";
     $("footNote").textContent = "Round " + (si + 1) + " — " + sec.name;
     $("btnNext").textContent = "First question →";
     show("section");
@@ -390,7 +452,7 @@
     $("chipSection").textContent = item.sec.name;
     $("chipProgress").textContent = (i + 1) + " / " + FLAT.length;
     $("qSection").textContent = item.sec.icon + " " + item.sec.name;
-    $("qNum").textContent = "Q" + (item.qi + 1) + " of " + item.sec.questions.length;
+    $("qNum").textContent = "Q" + (item.qi + 1) + " of " + roundSize(item.si);
     $("qText").textContent = item.q.q;
     $("whySlot").innerHTML = "";
     $("btnNext").textContent = "Reveal answer →";
@@ -655,7 +717,8 @@
     conns: conns,
     dump: function () {
       return {
-        phase: phase, cursor: cursor, accepting: accepting, room: roomCode,
+        mode: MODE, phase: phase, cursor: cursor, accepting: accepting, room: roomCode,
+        questions: FLAT.map(function (f) { return f.sec.id + ": " + f.q.q.slice(0, 50); }),
         conns: Object.keys(conns).length,
         players: Object.keys(players).map(function (k) {
           var p = players[k];
@@ -668,8 +731,28 @@
     }
   };
 
+  /* Make the running version obvious to whoever is driving the screen. */
+  (function badgeVersion() {
+    var el = $("chipMode");
+    if (el) {
+      el.innerHTML = MODE === 2 ? "<b>V2</b> shuffled" : "<b>V1</b> fixed";
+      el.style.borderColor = MODE === 2 ? "rgba(50,202,212,.5)" : "rgba(255,196,1,.45)";
+    }
+    if (MODE === 2) {
+      var total = Q.sections.reduce(function (n, sec) { return n + pool(sec).length; }, 0);
+      var rules = document.querySelector(".lobby-rules");
+      if (rules) {
+        var c = document.createElement("span");
+        c.className = "chip";
+        c.innerHTML = "🎲 <b>Fresh</b> set from " + total + " questions";
+        rules.appendChild(c);
+      }
+      document.title = "Azaadi Quiz · Host (V2 shuffled) · BetterPlace";
+    }
+  })();
+
   /* go */
   conn(false, "starting…");
-  boot();
   paintLobby();
+  boot();
 })();

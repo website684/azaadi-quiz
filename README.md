@@ -4,6 +4,20 @@ A live, QR-joined pub-style quiz for the office. One big screen runs the game; e
 plays on their own phone. 24 questions across 4 rounds, 30 seconds each, and the
 leaderboard rewards whoever answers correctly *fastest*.
 
+## Two versions
+
+Open **`start.html`** and pick one, or go straight to the URL:
+
+| | URL | Questions |
+|---|---|---|
+| **Version 1** | `host.html` | The same authored 24, same order, every run. Use this for the Independence Day session. |
+| **Version 2** | `host.html?v=2` | Draws a fresh 6 per round from the 105-question bank each session. Use it for a second group or a rematch. |
+
+Both play identically otherwise. Each keeps its **own** saved game, so a V2 run can never
+disturb a V1 one. In V2 the chosen set is written to the save at startup, so a host crash
+restores the *same* questions — reshuffling on recovery would misattribute scores, since
+answers are keyed by position.
+
 ## Start the relay first
 
 The quiz needs a small relay process. It also serves the quiz pages, so one command
@@ -120,15 +134,20 @@ Everything lives in **`js/questions.js`** — four sections, six questions each.
 `secondsPerQuestion` at the top of the file controls the timer. Sections carry a `name`,
 `tag`, `blurb`, `icon` and `accent` colour that tints the UI for that round.
 
-**Swapping a question:** every section also carries a `spares` array of ready-to-use extras.
+**Swapping a question in Version 1:** every section carries a `spares` array of extras.
 Move an object from `spares` into `questions` and the one it replaces back into `spares`.
-Only `questions` is played. Keep each section at 6 so round timings stay predictable.
+Keep each section at 6 so round timings stay predictable.
+
+**Version 2 ignores that split** — it draws from `questions` + `spares` combined, so anything
+you leave in `spares` is still in play there. Adding to `spares` deepens V2 without touching V1.
+The bank currently holds 105 questions: 22 / 23 / 22 / 38 per round.
 
 ## Files
 
 ```
 index.html        player app (phones) — reads ?r=ROOMCODE
-host.html         big-screen host app
+host.html         big-screen host app (?v=2 for the shuffled version)
+start.html        version chooser, for handing the screen to someone else
 css/quiz.css      all styling, both apps
 js/questions.js   the question bank
 js/host.js        game state machine + scoring (authoritative)

@@ -2,11 +2,14 @@
    BetterPlace Azaadi Quiz — question bank
    4 sections x 6 live questions. `a` is the index of the answer.
 
-   TO SWAP A QUESTION: every section also carries a `spares` array
-   of ready-to-use extras. Move an object from `spares` into
-   `questions` (and the one you're replacing back into `spares`).
-   Only `questions` is played; `spares` is ignored by the app.
+   Version 1 (host.html) always plays the `questions` array below,
+   in this order. Version 2 (host.html?v=2) draws a fresh six per
+   round from `questions` + `spares` combined, every session.
+
+   TO CHANGE VERSION 1: move an object from `spares` into
+   `questions` and the one it replaces back into `spares`.
    Keep each section at 6 so the round timings stay predictable.
+   Anything in `spares` is still in play for Version 2.
    =========================================================== */
 
 window.QUIZ = {
@@ -101,6 +104,60 @@ window.QUIZ = {
           o: ["Rabindranath Tagore", "Bankim Chandra Chatterjee", "Kavi Pradeep", "Muhammad Iqbal"],
           a: 1,
           why: "Bankim Chandra Chatterjee, in his 1882 novel Anandamath. Tagore wrote Jana Gana Mana; Iqbal wrote Saare Jahan Se Achcha."
+        },
+        {
+          q: "Nehru's midnight speech on 14 August 1947 is remembered by which phrase?",
+          o: ["“Tryst with Destiny”", "“Freedom at Midnight”", "“A New Dawn”", "“The Long Awaited Hour”"],
+          a: 0,
+          why: "“At the stroke of the midnight hour, when the world sleeps, India will awake to life and freedom.” He delivered it to the Constituent Assembly in Delhi."
+        },
+        {
+          q: "Who was the last Viceroy of India?",
+          o: ["Lord Mountbatten", "Lord Wavell", "Lord Linlithgow", "Lord Irwin"],
+          a: 0,
+          why: "Louis Mountbatten, who then stayed on as free India's first Governor-General. He also moved Partition forward by ten months."
+        },
+        {
+          q: "Gandhi launched the Quit India Movement in 1942 from which Bombay ground?",
+          o: ["Gowalia Tank Maidan", "Shivaji Park", "Azad Maidan", "Chowpatty Beach"],
+          a: 0,
+          why: "Gowalia Tank Maidan, where he gave the “Do or Die” speech on 8 August 1942. It is now called August Kranti Maidan."
+        },
+        {
+          q: "Khan Abdul Ghaffar Khan was known by which name?",
+          o: ["The Frontier Gandhi", "The Iron Man", "The Lion of Punjab", "Netaji"],
+          a: 0,
+          why: "The Frontier Gandhi — a Pashtun leader who built a non-violent movement of a hundred thousand volunteers, and the first non-Indian to receive the Bharat Ratna."
+        },
+        {
+          q: "Who gave Gandhi the title “Mahatma”?",
+          o: ["Rabindranath Tagore", "Jawaharlal Nehru", "Gopal Krishna Gokhale", "Subhas Chandra Bose"],
+          a: 0,
+          why: "Tagore did — and Gandhi returned the favour by calling him Gurudev. Two men naming each other, and both names stuck for a century."
+        },
+        {
+          q: "Subhas Chandra Bose slipped out of British house arrest in 1941 by doing what?",
+          o: ["Disguising himself as a Pathan insurance agent", "Hiding in a laundry cart", "Bribing his guards", "Swimming the Hooghly at night"],
+          a: 0,
+          why: "He grew a beard, became “Mohammed Ziauddin”, and walked out of his own Calcutta home — then travelled overland to Kabul and on to Berlin."
+        },
+        {
+          q: "Protesters met the 1928 Simon Commission with which chant?",
+          o: ["“Simon Go Back”", "“Quit India”", "“Inquilab Zindabad”", "“Vande Mataram”"],
+          a: 0,
+          why: "“Simon Go Back”, because the commission on Indian reform contained no Indians. Lala Lajpat Rai was beaten at one such protest in Lahore and died weeks later."
+        },
+        {
+          q: "How old was Bhagat Singh when he was hanged in 1931?",
+          o: ["19", "23", "28", "34"],
+          a: 1,
+          why: "Twenty-three. He asked to be shot like a soldier rather than hanged; the request was refused, and he reportedly walked to the gallows singing."
+        },
+        {
+          q: "The 1857 revolt is often traced to a single sepoy at Barrackpore. Who?",
+          o: ["Mangal Pandey", "Tantia Tope", "Kunwar Singh", "Bakht Khan"],
+          a: 0,
+          why: "Mangal Pandey fired on his officers in March 1857 over the new greased cartridges. He was hanged in April; by May the revolt had reached Meerut and Delhi."
         }
       ]
     },
@@ -197,6 +254,60 @@ window.QUIZ = {
           o: ["1947", "1954", "1961", "1975"],
           a: 2,
           why: "19 December 1961, via Operation Vijay — a full 14 years after the British left."
+        },
+        {
+          q: "India became a republic on which date?",
+          o: ["15 August 1947", "26 November 1949", "26 January 1950", "2 October 1950"],
+          a: 2,
+          why: "26 January 1950, when the Constitution came into force. The date was chosen to honour the 1930 Purna Swaraj declaration."
+        },
+        {
+          q: "India's first nuclear test in 1974 carried which codename?",
+          o: ["Smiling Buddha", "Operation Shakti", "Project Trishul", "Blue Star"],
+          a: 0,
+          why: "Smiling Buddha, tested at Pokhran on Buddha Purnima. The message sent to Indira Gandhi was reportedly “the Buddha is smiling”."
+        },
+        {
+          q: "After the US refused to sell India a Cray supercomputer, India responded how?",
+          o: ["Built its own, PARAM, in three years", "Bought a Soviet machine", "Abandoned the programme", "Leased time from Japan"],
+          a: 0,
+          why: "C-DAC built PARAM by 1991 for a fraction of the Cray's price — and India then began exporting supercomputers to Germany and Russia."
+        },
+        {
+          q: "Verghese Kurien and Amul are the names behind which transformation?",
+          o: ["The White Revolution", "The Green Revolution", "The Blue Revolution", "The Yellow Revolution"],
+          a: 0,
+          why: "Operation Flood turned India from a milk importer into the world's largest producer, built entirely on village cooperatives owned by farmers."
+        },
+        {
+          q: "What did Chandrayaan-1 famously discover in 2008?",
+          o: ["Water on the Moon", "A new crater", "Helium-3 deposits", "Moonquakes"],
+          a: 0,
+          why: "It confirmed water molecules on the lunar surface — the finding that made the Moon's south pole worth racing to, which Chandrayaan-3 then reached."
+        },
+        {
+          q: "India's first IIT opened in 1951 inside what building?",
+          o: ["A former British detention camp", "A maharaja's palace", "A disused railway workshop", "A colonial courthouse"],
+          a: 0,
+          why: "IIT Kharagpur was set up in the Hijli Detention Camp, where freedom fighters had been jailed and shot. Nehru called it a symbol of things to come."
+        },
+        {
+          q: "How were India's first rocket parts carried to the Thumba launch site?",
+          o: ["By bicycle and bullock cart", "By military helicopter", "By chartered aircraft", "By naval barge"],
+          a: 0,
+          why: "On bicycles and bullock carts, and assembled in a church. That same organisation now lands craft near the lunar south pole."
+        },
+        {
+          q: "Who captained India to its first Cricket World Cup win in 1983?",
+          o: ["Kapil Dev", "Sunil Gavaskar", "Mohinder Amarnath", "Bishan Singh Bedi"],
+          a: 0,
+          why: "Kapil Dev, lifting the trophy at Lord's after beating a West Indies side nobody thought India could touch. Indian cricket's money and mania both start here."
+        },
+        {
+          q: "Who became India's first woman President?",
+          o: ["Pratibha Patil", "Indira Gandhi", "Sarojini Naidu", "Droupadi Murmu"],
+          a: 0,
+          why: "Pratibha Patil, in 2007. Indira Gandhi was Prime Minister, not President; Droupadi Murmu became the first tribal woman President in 2022."
         }
       ]
     },
@@ -287,6 +398,60 @@ window.QUIZ = {
           o: ["The Jallianwala Bagh massacre", "The Chauri Chaura killings", "The Bengal famine", "The Quit India crackdown"],
           a: 0,
           why: "Udham Singh tracked Michael O'Dwyer to London and shot him in 1940, 21 years after Jallianwala Bagh."
+        },
+        {
+          q: "Chak De! India is about which sport?",
+          o: ["Women's hockey", "Men's cricket", "Kabaddi", "Boxing"],
+          a: 0,
+          why: "The women's national hockey team, with Shah Rukh Khan as their disgraced former captain turned coach. It did more for Indian women's hockey than most policy did."
+        },
+        {
+          q: "Gandhi (1982) holds a Guinness record for its funeral scene. For what?",
+          o: ["The most extras ever filmed", "The longest single take", "The largest set built", "The most cameras used at once"],
+          a: 0,
+          why: "Around 300,000 extras in Delhi, most of them volunteers, shot on the 33rd anniversary of the real funeral. Still the record."
+        },
+        {
+          q: "Which was the first Indian film nominated for an Academy Award?",
+          o: ["Mother India", "Do Bigha Zamin", "Awaara", "Pather Panchali"],
+          a: 0,
+          why: "Mother India (1957) was nominated for Best Foreign Language Film — and lost by a single vote. Lagaan came closest again 44 years later."
+        },
+        {
+          q: "Airlift (2016) dramatised a 1990 operation that still holds a world record. Which?",
+          o: ["The largest civilian evacuation by air", "The longest airlift in history", "The most flights in one day", "The first all-women flight crew"],
+          a: 0,
+          why: "About 170,000 Indians flown out of Kuwait over 59 days — the largest civilian evacuation by air ever attempted, by any country."
+        },
+        {
+          q: "Shershaah told the story of which Kargil war officer?",
+          o: ["Captain Vikram Batra", "Major Somnath Sharma", "Captain Manoj Pandey", "Lieutenant Arun Khetarpal"],
+          a: 0,
+          why: "Captain Vikram Batra, Param Vir Chakra, whose radio callsign was Sher Shah and whose line “Yeh Dil Maange More” outlived him."
+        },
+        {
+          q: "Neerja (2016) honoured a flight attendant awarded which decoration?",
+          o: ["The Ashoka Chakra", "The Param Vir Chakra", "The Padma Shri", "The Vir Chakra"],
+          a: 0,
+          why: "Neerja Bhanot got the Ashoka Chakra, India's highest peacetime gallantry award, for shielding passengers on hijacked Pan Am 73. She was 22."
+        },
+        {
+          q: "Sam Bahadur (2023) portrayed which military figure?",
+          o: ["Field Marshal Sam Manekshaw", "General K.M. Cariappa", "Admiral Nanda", "Marshal Arjan Singh"],
+          a: 0,
+          why: "Sam Manekshaw, who told Indira Gandhi the army would go to war in 1971 when it was ready, not when it was convenient — and then won it in 13 days."
+        },
+        {
+          q: "Bhaag Milkha Bhaag follows which athlete?",
+          o: ["Milkha Singh", "P.T. Usha", "Dhyan Chand", "K.D. Jadhav"],
+          a: 0,
+          why: "Milkha Singh, the Flying Sikh, who ran the 1960 Rome 400m final — and who lost his family in Partition before he ever wore India's colours."
+        },
+        {
+          q: "The Elephant Whisperers (2023) won India an Oscar in which category?",
+          o: ["Documentary Short", "Best Original Song", "Best Foreign Film", "Animated Short"],
+          a: 0,
+          why: "Best Documentary Short — the first Indian production to win one. India took two Oscars that same night, with Naatu Naatu."
         }
       ]
     },
@@ -473,6 +638,60 @@ window.QUIZ = {
           o: ["Meghalaya", "Kerala", "Sikkim", "Goa"],
           a: 0,
           why: "Mawlynnong in Meghalaya — bamboo dustbins on every path, children sweeping as a civic duty, and a total ban on plastic."
+        },
+        {
+          q: "The world's highest motorable road is in which region?",
+          o: ["Ladakh", "Sikkim", "Himachal Pradesh", "Uttarakhand"],
+          a: 0,
+          why: "Umling La in Ladakh, at about 19,024 feet — higher than Everest base camp, and built by the Border Roads Organisation."
+        },
+        {
+          q: "The Sundarbans holds which global title?",
+          o: ["Largest mangrove forest on Earth", "Largest river delta", "Oldest rainforest", "Largest wetland"],
+          a: 0,
+          why: "The largest mangrove forest in the world, shared with Bangladesh — and the only mangrove forest anywhere with a tiger population."
+        },
+        {
+          q: "How many countries does India share a land border with?",
+          o: ["Five", "Six", "Seven", "Nine"],
+          a: 2,
+          why: "Seven: Pakistan, China, Nepal, Bhutan, Bangladesh, Myanmar and Afghanistan. The Bangladesh border alone runs over 4,000 km."
+        },
+        {
+          q: "India Post is the world's largest what?",
+          o: ["Postal network", "Employer", "Bank by branches", "Courier company"],
+          a: 0,
+          why: "About 1.55 lakh post offices, more than any country — most of them rural. It also runs a payments bank and, on Dal Lake, a floating branch."
+        },
+        {
+          q: "How many languages appear on an Indian banknote?",
+          o: ["Two", "Nine", "17", "22"],
+          a: 2,
+          why: "Seventeen — Hindi and English on the front, plus fifteen more in the language panel on the back. Look at the note in your wallet."
+        },
+        {
+          q: "Meghalaya's famous bridges are unusual because they are what?",
+          o: ["Grown from living tree roots", "Made entirely of bamboo", "Built without foundations", "Floating on the river"],
+          a: 0,
+          why: "Khasi communities train rubber fig roots across rivers over decades. They get stronger as they age, and some are said to be centuries old."
+        },
+        {
+          q: "Ladakh's Magnetic Hill is known for what?",
+          o: ["Cars appearing to roll uphill", "Compasses spinning wildly", "Rocks that hum", "Snow that never melts"],
+          a: 0,
+          why: "An optical illusion — the slope and horizon line trick the eye, so a downhill road looks uphill. No magnetism involved, despite the name."
+        },
+        {
+          q: "Lonar Lake in Maharashtra sits inside what?",
+          o: ["A meteorite crater", "A collapsed volcano", "An old quarry", "A dried riverbed"],
+          a: 0,
+          why: "A basalt impact crater roughly 50,000 years old — one of very few on Earth in volcanic rock, which is why NASA keeps studying it."
+        },
+        {
+          q: "The world's highest cricket ground is in which state?",
+          o: ["Himachal Pradesh", "Jammu & Kashmir", "Sikkim", "Uttarakhand"],
+          a: 0,
+          why: "Chail in Himachal, at about 2,444 metres. A maharaja had a hilltop levelled to build it in 1893, purely because he could."
         }
       ]
     }
