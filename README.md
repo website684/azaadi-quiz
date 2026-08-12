@@ -1,8 +1,23 @@
-# Azaadi Quiz — BetterPlace MG Road, 80th Independence Day
+# Live Quiz
 
-A live, QR-joined pub-style quiz for the office. One big screen runs the game; everyone
-plays on their own phone. 24 questions across 4 rounds, 30 seconds each, and the
+A QR-joined multiplayer quiz. One big screen runs the game; everyone plays on their own
+phone with nothing to install. Four rounds of six questions, 30 seconds each, and the
 leaderboard rewards whoever answers correctly *fastest*.
+
+**Run live with 45 concurrent players and no drops.**
+
+## Deploy
+
+Needs one small Node process — it serves the pages *and* the WebSocket relay, so one
+deploy gives you everything. On Railway / Render / Fly, point it at this repo: they detect
+`package.json`, run `npm start`, and assign `PORT`. No other configuration.
+
+Then open **`/start.html`** on the screen you're presenting from, pick a quiz, and let
+people scan the QR.
+
+> **GitHub Pages will not work.** Pages cannot hold a WebSocket, so a Pages copy shows a
+> "can't run the relay" message by design. Host the Node process, or run it on a laptop
+> with `npm start` and have phones join over the same WiFi.
 
 ## The quiz library
 
