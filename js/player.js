@@ -151,6 +151,7 @@
 
     if (m.t === "hello") {
       linked = true;
+      applyBrand(m.brand);
       if (wantsIn || myName) flushJoin();
       if (!joined) status("ok", "connected to room " + m.room + " — enter your name");
       return;
@@ -160,6 +161,7 @@
 
     if (m.t === "joined") {
       joined = true;
+      applyBrand(m.brand);
       $("pYou").hidden = false;
       $("pName").textContent = m.name;
       $("pPts").textContent = Number(m.pts || 0).toLocaleString("en-IN");
@@ -220,6 +222,22 @@
     if (m.t === "reveal") { renderReveal(m); return; }
     if (m.t === "board") { renderBoard(m); return; }
     if (m.t === "final") { renderFinal(m); return; }
+  }
+
+  /* Branding follows the pack the host loaded, so a tech quiz doesn't
+     show up on phones wearing Independence Day colours. */
+  function applyBrand(b) {
+    if (!b) return;
+    if (b.title) {
+      $("pBrandTitle").textContent = b.title;
+      document.title = b.title + " · BetterPlace";
+    }
+    if (b.subtitle !== undefined) $("pBrandSub").textContent = b.subtitle;
+    if (b.accent) document.documentElement.style.setProperty("--accent", b.accent);
+    document.body.classList.toggle("generic", !b.flag);
+    Array.prototype.forEach.call(document.querySelectorAll(".js-flag"), function (el) {
+      el.style.display = b.flag ? "" : "none";
+    });
   }
 
   function setPts(p) {

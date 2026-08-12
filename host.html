@@ -4,7 +4,7 @@
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <meta name="robots" content="noindex, nofollow" />
-<title>Azaadi Quiz · Host Screen · BetterPlace</title>
+<title>Quiz · Host Screen · BetterPlace</title>
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700;800&family=Inter:wght@400;600;700;800;900&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet" />
@@ -21,8 +21,8 @@
     <div class="h-brand">
       <img class="bp-logo" src="img/betterplace-logo-white.svg" alt="BetterPlace" />
       <span class="divider"></span>
-      <img class="flagmark flag-sm" src="img/flag.svg" alt="" />
-      <div>Azaadi Quiz<small>80th Independence Day · MG Road</small></div>
+      <img class="flagmark flag-sm js-flag" src="img/flag.svg" alt="" />
+      <div><span id="brandTitle">Quiz</span><small id="brandSub"></small></div>
     </div>
     <div class="h-top-right">
       <span class="chip" id="chipMode"><b>V1</b> fixed</span>
@@ -39,15 +39,16 @@
       <div class="lobby">
         <div>
           <div style="display:flex;align-items:center;gap:18px;margin-bottom:20px">
-            <img class="flagmark flag-lg" src="img/flag.svg" alt="Flag of India" />
+            <img class="flagmark flag-lg js-flag" src="img/flag.svg" alt="" />
             <div>
-              <div class="chip" style="border-color:rgba(255,153,51,.45)">🇮🇳 80 Years of Freedom</div>
-              <div style="font-family:var(--mono);font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:var(--muted);margin-top:10px">15 August 2026 · BetterPlace MG Road</div>
+              <div class="chip" id="lobbyEyebrow" style="border-color:rgba(255,153,51,.45)"></div>
+              <div style="font-family:var(--mono);font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:var(--muted);margin-top:10px">
+                <span id="lobbyIcon">🎯</span> &nbsp;BetterPlace Quiz
+              </div>
             </div>
           </div>
           <h1>Scan. Sprint. <span class="hl">Score.</span></h1>
-          <p class="lead">Twenty-four questions across four rounds — the freedom struggle, 80 years of nation-building,
-            Bollywood's patriotism problem, and India by the numbers. Every second you take costs you points.</p>
+          <p class="lead" id="lobbyLead"></p>
           <div class="lobby-rules">
             <span class="chip">⏱ <b>30s</b> per question</span>
             <span class="chip">⚡ <b>Speed</b> = bonus points</span>
@@ -122,8 +123,8 @@
     <!-- ============ PODIUM ============ -->
     <section class="screen" id="scPodium">
       <div class="podium">
-        <img class="flagmark flag-md" src="img/flag.svg" alt="" />
-        <h2>Jai Hind — and congratulations, <span class="hl">champions</span></h2>
+        <img class="flagmark flag-md js-flag" src="img/flag.svg" alt="" />
+        <h2>And congratulations, <span class="hl">champions</span></h2>
         <div class="pod-row" id="podRow"></div>
         <div class="podium-actions">
           <button class="btn" id="btnAgain">Play again — same players →</button>
@@ -153,7 +154,6 @@
 <script src="js/qrcode.min.js"></script>
 <script src="js/config.js"></script>
 <script src="js/net.js"></script>
-<script src="js/questions.js"></script>
 <script src="js/host.js"></script>
 </body>
 </html>

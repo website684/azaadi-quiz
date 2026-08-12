@@ -1,5 +1,5 @@
 /* ===========================================================
-   Azaadi Quiz — HOST (big screen). Authoritative game server.
+   Quiz — HOST (big screen). Authoritative game server.
    The host tab owns all state; phones are thin clients over the
    relay. Answer times are stamped on receipt here, so nobody's
    phone clock can cheat the leaderboard.
@@ -11,18 +11,25 @@
                       the whole bank each session, for repeat plays.
    The chosen set is saved with the game, so a crash recovery in
    V2 restores the same questions rather than reshuffling.
+
+   CONTENT comes from packs/<id>.json, chosen with ?pack=<id>
+   (packs/manifest.json lists them). All branding on this screen
+   and on the phones comes from the pack, so adding a quiz is a
+   JSON file, not a code change.
    =========================================================== */
 (function () {
   "use strict";
 
-  var Q = window.QUIZ;
-  var DUR = Q.secondsPerQuestion * 1000;
+  var Q = null;         // the loaded pack
+  var DUR = 30000;      // set from the pack once it arrives
   var BASE = 1000;      // points for a correct answer
   var SPEED = 1000;     // additional points, decaying to 0 across the timer
   var KEYS = ["A", "B", "C", "D"];
   var ALPHA = "23456789ABCDEFGHJKLMNPQRSTUVWXYZ";
 
-  /* ---------- version + question selection ---------- */
+  /* ---------- which pack, which version ---------- */
+  var PACK = (/[?&]pack=([A-Za-z0-9_-]{1,60})/.exec(location.search) || [])[1]
+             || "azaadi-independence";
   var MODE = /[?&]v=2(&|$)/.test(location.search) ? 2 : 1;
   var PER_ROUND = 6;
 
@@ -110,7 +117,7 @@
      reconnect on their own and carry on.
      Start a genuinely new game with host.html?new=1
      =========================================================== */
-  var SAVE = "azaadi.host.mode" + MODE;
+  var SAVE = "quiz.host." + PACK + ".v" + MODE;
 
   function persist() {
     try {
@@ -207,7 +214,10 @@
       onDown: function () { conn(false, "relay dropped — reconnecting"); },
       onPeerOpen: function (id) {
         conns[id] = { id: id, open: true };
-        send(conns[id], { t: "hello", room: roomCode });
+        send(conns[id], {
+          t: "hello", room: roomCode,
+          brand: { title: Q.title, subtitle: Q.subtitle, flag: !!(Q.theme && Q.theme.flag), accent: Q.accent }
+        });
       },
       onPeerClose: function (id) {
         delete conns[id];
@@ -275,7 +285,10 @@
         p.name = name || p.name;
         p.cid = c.id;
       }
-      send(c, { t: "joined", name: p.name, pts: p.pts, total: FLAT.length });
+      send(c, {
+        t: "joined", name: p.name, pts: p.pts, total: FLAT.length,
+        brand: { title: Q.title, subtitle: Q.subtitle, flag: !!(Q.theme && Q.theme.flag), accent: Q.accent }
+      });
       persist();
       if (phase === "lobby") paintLobby();
       else resync(p);
@@ -821,7 +834,7 @@
   };
 
   /* Make the running version obvious to whoever is driving the screen. */
-  (function badgeVersion() {
+  function badgeVersion() {
     var el = $("chipMode");
     if (el) {
       el.innerHTML = MODE === 2 ? "<b>V2</b> shuffled" : "<b>V1</b> fixed";
@@ -836,12 +849,54 @@
         c.innerHTML = "🎲 <b>Fresh</b> set from " + total + " questions";
         rules.appendChild(c);
       }
-      document.title = "Azaadi Quiz · Host (V2 shuffled) · BetterPlace";
     }
-  })();
+  }
 
-  /* go */
-  conn(false, "starting…");
-  paintLobby();
-  boot();
+  /* ===========================================================
+     Load the pack, then start. Everything above is inert until Q
+     exists, so nothing runs against a half-loaded quiz.
+     =========================================================== */
+  function applyBranding() {
+    DUR = (Q.secondsPerQuestion || 30) * 1000;
+    document.title = Q.title + " · Host" + (MODE === 2 ? " (V2 shuffled)" : "") + " · BetterPlace";
+
+    $("brandTitle").textContent = Q.title;
+    $("brandSub").textContent = Q.subtitle || "";
+
+    document.body.classList.toggle("generic", !(Q.theme && Q.theme.flag));
+    var flag = document.querySelectorAll(".js-flag");
+    Array.prototype.forEach.call(flag, function (el) {
+      el.style.display = (Q.theme && Q.theme.flag) ? "" : "none";
+    });
+
+    $("lobbyIcon").textContent = Q.icon || "🎯";
+    $("lobbyEyebrow").innerHTML = esc(Q.eyebrow || Q.subtitle || "");
+    $("lobbyLead").textContent = Q.lead || "";
+    document.documentElement.style.setProperty("--accent", Q.accent || "#ff9518");
+  }
+
+  function fatal(msg) {
+    conn(false, "pack failed to load");
+    $("lobbyLead").textContent = msg;
+    $("footNote").textContent = "Could not start — see the message above.";
+  }
+
+  conn(false, "loading quiz…");
+  fetch("packs/" + PACK + ".json", { cache: "no-cache" })
+    .then(function (r) {
+      if (!r.ok) throw new Error("packs/" + PACK + ".json returned " + r.status);
+      return r.json();
+    })
+    .then(function (pack) {
+      if (!pack || !pack.sections || !pack.sections.length) throw new Error("pack has no rounds");
+      Q = pack;
+      applyBranding();
+      badgeVersion();
+      paintLobby();
+      boot();
+    })
+    .catch(function (e) {
+      fatal("Couldn't load the quiz pack “" + PACK + "”. " + e.message +
+            " Check packs/manifest.json for the available ids.");
+    });
 })();

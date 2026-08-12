@@ -1,0 +1,36 @@
+{
+  "packs": [
+    {
+      "id": "azaadi-independence",
+      "title": "Azaadi Quiz",
+      "subtitle": "80th Independence Day",
+      "blurb": "India's freedom struggle, 80 years of nation-building, patriotic Bollywood and India by the numbers.",
+      "icon": "🇮🇳",
+      "accent": "#FF9518",
+      "tags": [
+        "India",
+        "History",
+        "Festive"
+      ],
+      "rounds": 4,
+      "live": 24,
+      "bank": 105
+    },
+    {
+      "id": "tech-and-internet",
+      "title": "Ctrl + Alt + Quiz",
+      "subtitle": "Tech, the internet and AI",
+      "blurb": "How computing actually happened: origins, legendary outages, internet culture, and the AI era.",
+      "icon": "💾",
+      "accent": "#32CAD4",
+      "tags": [
+        "Technology",
+        "Internet",
+        "AI"
+      ],
+      "rounds": 4,
+      "live": 24,
+      "bank": 40
+    }
+  ]
+}

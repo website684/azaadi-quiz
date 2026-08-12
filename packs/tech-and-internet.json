@@ -1,0 +1,509 @@
+{
+  "id": "tech-and-internet",
+  "title": "Ctrl + Alt + Quiz",
+  "subtitle": "Tech, the internet and AI",
+  "eyebrow": "💾 For people who read changelogs",
+  "lead": "Twenty-four questions on how computing actually happened — the accidents, the outages that cost millions, the culture that grew on top, and the machines that learned to talk. Fastest correct answer wins.",
+  "blurb": "How computing actually happened: origins, legendary outages, internet culture, and the AI era.",
+  "icon": "💾",
+  "accent": "#32CAD4",
+  "theme": {
+    "flag": false
+  },
+  "tags": [
+    "Technology",
+    "Internet",
+    "AI"
+  ],
+  "secondsPerQuestion": 30,
+  "sections": [
+    {
+      "id": "origins",
+      "name": "How It All Started",
+      "tag": "1843 – 1995",
+      "blurb": "First messages, first bugs, first things sold online.",
+      "accent": "#4DA3FF",
+      "icon": "🌱",
+      "questions": [
+        {
+          "q": "The first message sent over ARPANET in 1969 was supposed to be “LOGIN”. What actually arrived?",
+          "o": [
+            "“LO”",
+            "“LOG”",
+            "“HELLO”",
+            "Nothing at all"
+          ],
+          "a": 0,
+          "why": "The system crashed after two characters, so the internet's first word was “LO” — as in “lo and behold”, which is a better origin story than anyone planned."
+        },
+        {
+          "q": "Who is credited with writing the first algorithm intended for a machine?",
+          "o": [
+            "Ada Lovelace",
+            "Alan Turing",
+            "Charles Babbage",
+            "Grace Hopper"
+          ],
+          "a": 0,
+          "why": "Ada Lovelace, in her 1843 notes on Babbage's Analytical Engine — a century before a machine existed that could run it."
+        },
+        {
+          "q": "Why did Ray Tomlinson pick @ for email addresses in 1971?",
+          "o": [
+            "It was the only sensible character nobody's name contained",
+            "It meant “address” in telegraph code",
+            "It was the first key on his keyboard",
+            "IBM told him to"
+          ],
+          "a": 0,
+          "why": "He needed something that couldn't appear in a person's name and would read as “user at host”. He later described the choice as almost arbitrary."
+        },
+        {
+          "q": "The world's first webcam, set up at Cambridge in 1991, watched what?",
+          "o": [
+            "A coffee pot",
+            "A fish tank",
+            "The front door",
+            "A whiteboard"
+          ],
+          "a": 0,
+          "why": "The Trojan Room coffee pot, so researchers wouldn't walk downstairs for an empty jug. Laziness has produced a lot of computing."
+        },
+        {
+          "q": "Grace Hopper's team popularised the word “bug” in 1947 after finding what?",
+          "o": [
+            "A moth inside a relay",
+            "A frayed cable",
+            "A cracked vacuum tube",
+            "A typo in a punch card"
+          ],
+          "a": 0,
+          "why": "An actual moth, taped into the Harvard Mark II logbook beside the note “first actual case of bug being found”. The logbook still exists."
+        },
+        {
+          "q": "Google was originally called something else. What?",
+          "o": [
+            "BackRub",
+            "Searchly",
+            "PageWise",
+            "Googol"
+          ],
+          "a": 0,
+          "why": "BackRub, because it ranked pages by their backlinks. “Google” came later, a misspelling of googol — 1 followed by 100 zeros."
+        }
+      ],
+      "spares": [
+        {
+          "q": "What was the first item ever sold on eBay?",
+          "o": [
+            "A broken laser pointer",
+            "A used textbook",
+            "A Beanie Baby",
+            "A car stereo"
+          ],
+          "a": 0,
+          "why": "A broken laser pointer, for $14.83. The founder emailed the buyer to check he understood it was broken; the buyer collected broken laser pointers."
+        },
+        {
+          "q": "Where was the World Wide Web invented?",
+          "o": [
+            "CERN, Switzerland",
+            "MIT, USA",
+            "Cambridge, UK",
+            "Bell Labs, USA"
+          ],
+          "a": 0,
+          "why": "Tim Berners-Lee wrote the proposal at CERN in 1989 to help physicists share documents. He gave it away royalty-free, which is why it won."
+        },
+        {
+          "q": "What was the first message posted on Twitter?",
+          "o": [
+            "“just setting up my twttr”",
+            "“hello world”",
+            "“is this thing on?”",
+            "“first!”"
+          ],
+          "a": 0,
+          "why": "Jack Dorsey, March 2006 — back when the product was still spelled twttr, because vowels cost money in the SMS era."
+        },
+        {
+          "q": "The QWERTY layout was designed for which machine?",
+          "o": [
+            "The typewriter",
+            "The telegraph key",
+            "The teleprinter",
+            "The first computer terminal"
+          ],
+          "a": 0,
+          "why": "Sholes' typewriter in the 1870s. Every keyboard since has inherited a layout designed around mechanical typebars that no longer exist."
+        }
+      ]
+    },
+    {
+      "id": "outages",
+      "name": "Legendary Failures",
+      "tag": "Expensive lessons",
+      "blurb": "Outages, overflows and one very costly unit conversion.",
+      "accent": "#E8503F",
+      "icon": "💥",
+      "questions": [
+        {
+          "q": "NASA lost the $327m Mars Climate Orbiter in 1999 because two teams disagreed about what?",
+          "o": [
+            "Units — metric versus imperial",
+            "The launch window",
+            "Which antenna to use",
+            "The spacecraft's mass"
+          ],
+          "a": 0,
+          "why": "One team supplied thrust data in pound-force seconds, the other expected newton-seconds. The orbiter flew too low and broke up."
+        },
+        {
+          "q": "Ariane 5's maiden flight exploded in 1996 because of what kind of software error?",
+          "o": [
+            "A number too big for the variable holding it",
+            "A missing semicolon",
+            "An infinite loop",
+            "A corrupted disk"
+          ],
+          "a": 0,
+          "why": "A 64-bit float was crammed into a 16-bit integer in code carried over from Ariane 4 — code that wasn't even needed after liftoff. $370m, 37 seconds."
+        },
+        {
+          "q": "In 2012 Knight Capital lost about $440 million in 45 minutes. Why?",
+          "o": [
+            "A deploy that missed one server",
+            "A hacked trading account",
+            "A power cut",
+            "A rogue trader"
+          ],
+          "a": 0,
+          "why": "New code was deployed to seven of eight servers. The eighth ran old logic that bought high and sold low, thousands of times a second. The firm didn't survive."
+        },
+        {
+          "q": "Gangnam Style broke YouTube's view counter in 2014. What was the limit?",
+          "o": [
+            "About 2.1 billion",
+            "Exactly 1 billion",
+            "About 4.3 billion",
+            "999 million"
+          ],
+          "a": 0,
+          "why": "The counter was a 32-bit signed integer, capping at 2,147,483,647. YouTube moved to 64-bit, which tops out around 9.2 quintillion."
+        },
+        {
+          "q": "In 2016 an 11-line package was pulled from npm and broke thousands of builds worldwide. What did it do?",
+          "o": [
+            "Padded text with spaces",
+            "Checked email formats",
+            "Generated random IDs",
+            "Parsed dates"
+          ],
+          "a": 0,
+          "why": "left-pad added characters to the start of a string. Half the JavaScript ecosystem depended on it, mostly without knowing."
+        },
+        {
+          "q": "Geneticists officially renamed several human genes because of which piece of software?",
+          "o": [
+            "Microsoft Excel",
+            "Adobe Acrobat",
+            "Google Sheets",
+            "MATLAB"
+          ],
+          "a": 0,
+          "why": "Excel kept autocorrecting gene names like SEPT2 into dates. After years of corrupted datasets, the naming committee gave up and renamed the genes."
+        }
+      ],
+      "spares": [
+        {
+          "q": "The Morris Worm of 1988 was written by whom?",
+          "o": [
+            "A graduate student",
+            "A Soviet intelligence unit",
+            "A disgruntled sysadmin",
+            "An anonymous group"
+          ],
+          "a": 0,
+          "why": "Robert Morris, a Cornell student, meant to measure the internet's size. A reinfection bug made it multiply until machines collapsed — the first felony conviction under US computer-crime law."
+        },
+        {
+          "q": "Heartbleed, disclosed in 2014, was a flaw in what?",
+          "o": [
+            "OpenSSL",
+            "Windows XP",
+            "Adobe Flash",
+            "Apache"
+          ],
+          "a": 0,
+          "why": "A missing bounds check in OpenSSL let anyone read chunks of a server's memory — keys and passwords included. It sat in shipped code for two years."
+        },
+        {
+          "q": "What was the Y2K problem, in one line?",
+          "o": [
+            "Years stored as two digits",
+            "Clocks stored in local time",
+            "Leap years miscalculated",
+            "Dates stored as text"
+          ],
+          "a": 0,
+          "why": "Two-digit years meant 2000 could read as 1900. The disaster mostly didn't happen because an enormous, unglamorous amount of work went into it beforehand."
+        },
+        {
+          "q": "The 1962 Mariner 1 launch failed because of a missing what, in the guidance equations?",
+          "o": [
+            "Overbar in a handwritten formula",
+            "Decimal point",
+            "Minus sign",
+            "Set of brackets"
+          ],
+          "a": 0,
+          "why": "A missing overbar meaning “average” was transcribed into code, so the rocket chased raw noisy data and had to be destroyed 293 seconds in."
+        }
+      ]
+    },
+    {
+      "id": "culture",
+      "name": "Internet Culture",
+      "tag": "Why we are like this",
+      "blurb": "Memes, conventions and the fossils in your interface.",
+      "accent": "#FF6FA5",
+      "icon": "🐈",
+      "questions": [
+        {
+          "q": "What was the first video uploaded to YouTube?",
+          "o": [
+            "“Me at the zoo”",
+            "“Charlie bit my finger”",
+            "“Evolution of Dance”",
+            "A Nike advert"
+          ],
+          "a": 0,
+          "why": "Nineteen seconds of co-founder Jawed Karim at San Diego Zoo, April 2005, observing that elephants have long trunks. It has hundreds of millions of views."
+        },
+        {
+          "q": "Junk email is called “spam” because of what?",
+          "o": [
+            "A Monty Python sketch",
+            "The tinned meat's wartime ubiquity",
+            "An acronym for Sending Persistent Annoying Mail",
+            "A 1980s virus of that name"
+          ],
+          "a": 0,
+          "why": "The Python sketch where a café menu is all Spam and a chorus drowns out conversation by chanting it. Early users applied it to text that buried everything else."
+        },
+        {
+          "q": "The “save” icon in most software is a picture of what?",
+          "o": [
+            "A floppy disk",
+            "A filing cabinet",
+            "A hard drive platter",
+            "A cassette tape"
+          ],
+          "a": 0,
+          "why": "A 3.5-inch floppy, obsolete for two decades and still the universal symbol for saving. Plenty of people using it have never seen one."
+        },
+        {
+          "q": "“Rickrolling” involves being sent to which song?",
+          "o": [
+            "Never Gonna Give You Up",
+            "All Star",
+            "Sandstorm",
+            "Take On Me"
+          ],
+          "a": 0,
+          "why": "Rick Astley's 1987 hit. He has been remarkably good-natured about becoming a load-bearing part of internet culture."
+        },
+        {
+          "q": "The word “emoji” comes from Japanese words meaning what?",
+          "o": [
+            "Picture character",
+            "Small feeling",
+            "Happy face",
+            "Quick word"
+          ],
+          "a": 0,
+          "why": "E (picture) + moji (character). The resemblance to “emotion” is a total coincidence in English. Shigetaka Kurita designed the first set in 1999 for a Japanese carrier."
+        },
+        {
+          "q": "The Konami Code begins with which sequence?",
+          "o": [
+            "Up, up, down, down",
+            "Left, right, left, right",
+            "B, A, B, A",
+            "Down, down, up, up"
+          ],
+          "a": 0,
+          "why": "Up, up, down, down, left, right, left, right, B, A — a cheat from 1986 that developers still bury in websites as an easter egg."
+        }
+      ],
+      "spares": [
+        {
+          "q": "Which year did Wikipedia launch?",
+          "o": [
+            "2001",
+            "1998",
+            "2004",
+            "2007"
+          ],
+          "a": 0,
+          "why": "January 2001, as a side project to a failing expert-written encyclopedia called Nupedia. The side project ate the main project."
+        },
+        {
+          "q": "What does the HTTP status code 404 mean?",
+          "o": [
+            "Not found",
+            "Server error",
+            "Forbidden",
+            "Timed out"
+          ],
+          "a": 0,
+          "why": "The resource isn't there. The 4xx family means the client's request was the problem; 5xx means the server broke."
+        },
+        {
+          "q": "The first webpage is still online. What was it about?",
+          "o": [
+            "The World Wide Web project itself",
+            "CERN's particle accelerator",
+            "A list of physics papers",
+            "A university phone directory"
+          ],
+          "a": 0,
+          "why": "It explained what the web was and how to make your own page — bootstrapping in its purest form."
+        },
+        {
+          "q": "“Cookie”, in the browser sense, is short for what?",
+          "o": [
+            "Magic cookie",
+            "Client token",
+            "Cached document",
+            "Code hook"
+          ],
+          "a": 0,
+          "why": "From “magic cookie”, an old computing term for a small opaque token passed back and forth. Nothing to do with baking."
+        }
+      ]
+    },
+    {
+      "id": "ai",
+      "name": "The Machines That Talk",
+      "tag": "1950 – now",
+      "blurb": "Chess, Go, chatbots and the paper that started all this.",
+      "accent": "#3DBE7B",
+      "icon": "🤖",
+      "questions": [
+        {
+          "q": "The 2017 paper that introduced the Transformer — the architecture behind modern AI — was titled what?",
+          "o": [
+            "“Attention Is All You Need”",
+            "“Deep Learning at Scale”",
+            "“Neural Machine Translation”",
+            "“Sequence to Sequence”"
+          ],
+          "a": 0,
+          "why": "Eight authors at Google, and one of the best-chosen titles in science. Nearly every model you have used descends from it."
+        },
+        {
+          "q": "What does the GPT in ChatGPT stand for?",
+          "o": [
+            "Generative Pre-trained Transformer",
+            "General Purpose Text",
+            "Guided Predictive Training",
+            "Generalised Probability Tree"
+          ],
+          "a": 0,
+          "why": "Generative (it produces), Pre-trained (it learned from a large corpus first), Transformer (the 2017 architecture)."
+        },
+        {
+          "q": "Which world champion did IBM's Deep Blue beat in 1997?",
+          "o": [
+            "Garry Kasparov",
+            "Anatoly Karpov",
+            "Magnus Carlsen",
+            "Bobby Fischer"
+          ],
+          "a": 0,
+          "why": "Kasparov, 3½–2½. He suspected human interference; the machine's oddest move was later attributed to a bug."
+        },
+        {
+          "q": "AlphaGo's famous “move 37” against Lee Sedol in 2016 was notable because it was what?",
+          "o": [
+            "A move no human would play, and it worked",
+            "An illegal move the referee allowed",
+            "A move copied from a 400-year-old game",
+            "A deliberate sacrifice that lost the match"
+          ],
+          "a": 0,
+          "why": "Commentators assumed it was a mistake. It was the winning idea, and it changed how professionals think about the game."
+        },
+        {
+          "q": "Alan Turing's 1950 test for machine intelligence was originally called what?",
+          "o": [
+            "The Imitation Game",
+            "The Turing Trial",
+            "The Thinking Problem",
+            "The Machine Question"
+          ],
+          "a": 0,
+          "why": "He opened the paper by calling “can machines think?” too vague, and replaced it with a game about whether an interrogator can tell human from machine."
+        },
+        {
+          "q": "ELIZA, built in 1966 and often called the first chatbot, imitated what?",
+          "o": [
+            "A psychotherapist",
+            "A chess coach",
+            "A librarian",
+            "A telephone operator"
+          ],
+          "a": 0,
+          "why": "It reflected your statements back as questions. Its author was unsettled by how readily people confided in a few hundred lines of pattern-matching."
+        }
+      ],
+      "spares": [
+        {
+          "q": "IBM's Watson won a televised contest in 2011 against human champions. Which show?",
+          "o": [
+            "Jeopardy!",
+            "Who Wants to Be a Millionaire",
+            "The Chase",
+            "Countdown"
+          ],
+          "a": 0,
+          "why": "Jeopardy!, which is harder than it looks for a machine — the clues are deliberately full of puns and misdirection."
+        },
+        {
+          "q": "In AI, what does “hallucination” describe?",
+          "o": [
+            "A model stating something false with confidence",
+            "A model refusing to answer",
+            "Corrupted training data",
+            "An overheating GPU"
+          ],
+          "a": 0,
+          "why": "Output that is fluent, plausible and wrong. It is the reason to check anything a model tells you that actually matters."
+        },
+        {
+          "q": "The 2012 result that kicked off the deep learning boom was on which dataset?",
+          "o": [
+            "ImageNet",
+            "MNIST",
+            "CIFAR-10",
+            "COCO"
+          ],
+          "a": 0,
+          "why": "AlexNet cut the ImageNet error rate so far below the field that the whole discipline changed direction within a year."
+        },
+        {
+          "q": "What is a “token”, to a language model?",
+          "o": [
+            "A chunk of text, often part of a word",
+            "A single letter",
+            "One complete sentence",
+            "A security key"
+          ],
+          "a": 0,
+          "why": "Models read and bill in tokens — roughly four characters of English. “Unbelievable” may be three tokens; a rare name may be five."
+        }
+      ]
+    }
+  ]
+}

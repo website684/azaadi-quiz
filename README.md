@@ -4,14 +4,44 @@ A live, QR-joined pub-style quiz for the office. One big screen runs the game; e
 plays on their own phone. 24 questions across 4 rounds, 30 seconds each, and the
 leaderboard rewards whoever answers correctly *fastest*.
 
-## Two versions
+## The quiz library
 
-Open **`start.html`** and pick one, or go straight to the URL:
+**`start.html`** lists every quiz and launches it. Content lives in `packs/*.json`, indexed by
+`packs/manifest.json` — **adding a quiz is a JSON file, not a code change.** All branding on the
+big screen and on the phones (title, subtitle, lead copy, icon, accent colour, whether the
+Indian flag appears) comes from the pack.
+
+| Pack | id | Bank |
+|---|---|---|
+| Azaadi Quiz — 80th Independence Day | `azaadi-independence` | 105 questions |
+| Ctrl + Alt + Quiz — tech, internet, AI | `tech-and-internet` | 40 questions |
+
+Launch a specific one with `host.html?pack=<id>`. Omitting `pack` loads the Azaadi quiz.
+
+### Two ways each pack can run
 
 | | URL | Questions |
 |---|---|---|
-| **Version 1** | `host.html` | The same authored 24, same order, every run. Use this for the Independence Day session. |
-| **Version 2** | `host.html?v=2` | Draws a fresh 6 per round from the 105-question bank each session. Use it for a second group or a rematch. |
+| **Fixed** | `host.html?pack=<id>` | The authored 24, same order, every run. Predictable. |
+| **Shuffled** | `host.html?pack=<id>&v=2` | A fresh 6 per round from that pack's whole bank, each session. |
+
+### Writing a new pack
+
+Copy an existing file in `packs/`, change the `id` to match the filename, and add a summary
+entry to `packs/manifest.json`. Structure:
+
+```jsonc
+{
+  "id": "my-quiz",              // must match the filename
+  "title": "...",               // shown on both screens
+  "subtitle": "...", "eyebrow": "...", "lead": "...", "blurb": "...",
+  "icon": "🎯", "accent": "#32CAD4",
+  "theme": { "flag": false },   // true only for India-themed quizzes
+  "tags": ["..."],
+  "secondsPerQuestion": 30,
+  "sections": [ /* 4 rounds, each with 6 `questions` and any number of `spares` */ ]
+}
+```
 
 Both play identically otherwise. Each keeps its **own** saved game, so a V2 run can never
 disturb a V1 one. In V2 the chosen set is written to the save at startup, so a host crash

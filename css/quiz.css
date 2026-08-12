@@ -126,6 +126,17 @@ body {
 .tri i:nth-child(2) { background: var(--flag-white); }
 .tri i:nth-child(3) { background: var(--flag-green); }
 
+/* Packs that aren't India-themed drop the tricolour furniture entirely and
+   take their accent colour instead, so the chrome suits the quiz. */
+body.generic .tri, body.generic .tri-rule { display: none; }
+body.generic .qr-card .qr-box { border-top-color: var(--accent); border-bottom-color: var(--accent); }
+body.generic .lobby h1 .hl,
+body.generic .podium h2 .hl,
+body.generic .p-center h1 .hl {
+  background: none; color: var(--accent);
+  -webkit-background-clip: initial; background-clip: initial;
+}
+
 /* the flag itself */
 .flagmark {
   display: block;
