@@ -87,6 +87,9 @@
   var ticker = null;
   var roomCode = null;
   var lastBoard = null;              // last standings payload, for reconnects
+  var lastAdvance = 0;               // debounce for Space / Next
+  var revealAt = 0;                  // when the answer went up, for the dwell guard
+  var REVEAL_HOLD = 2200;            // ms the answer stays put before it can be skipped
 
   /* ===========================================================
      Networking
@@ -498,6 +501,7 @@
     stopTimer();
     accepting = false;
     phase = "reveal";
+    revealAt = Date.now();
     var item = FLAT[cursor];
 
     // distribution across the four options
@@ -516,7 +520,11 @@
     });
 
     persist();
-    $("whySlot").innerHTML = '<div class="why"><b>Why</b>' + esc(item.q.why) + "</div>";
+    $("whySlot").innerHTML =
+      '<div class="answerline"><span class="k">' + KEYS[item.q.a] + "</span>" +
+      '<span class="lab">Correct answer</span>' +
+      '<span class="val">' + esc(item.q.o[item.q.a]) + "</span></div>" +
+      '<div class="why"><b>Why</b>' + esc(item.q.why) + "</div>";
     $("btnNext").textContent = "Leaderboard →";
     $("footNote").textContent = total + " of " + onlineCount() + " answered · " +
       tally[item.q.a] + " got it right · answer was " + KEYS[item.q.a];
@@ -627,7 +635,25 @@
   /* ===========================================================
      Flow control
      =========================================================== */
+  /* Two things used to skip the answer entirely:
+     a held Space key (auto-repeat fires many keydowns), and a press that
+     landed just after the all-answered auto-reveal, which read as
+     "reveal -> leaderboard". Both showed the audience a leaderboard with no
+     answer in between. Debounce every advance, and hold the reveal on
+     screen for a beat before it can be skipped. */
+  function canAdvance() {
+    var now = Date.now();
+    if (now - lastAdvance < 450) return false;
+    if (phase === "reveal" && now - revealAt < REVEAL_HOLD) {
+      $("footNote").textContent = "Showing the answer — hold on…";
+      return false;
+    }
+    lastAdvance = now;
+    return true;
+  }
+
   function next() {
+    if (!canAdvance()) return;
     if (phase === "lobby") return showSection(0);
     if (phase === "section") {
       var first = FLAT.findIndex(function (f) { return f.si === pendingSection; });
@@ -644,6 +670,9 @@
   }
 
   function back() {
+    var now = Date.now();
+    if (now - lastAdvance < 450) return;
+    lastAdvance = now;
     stopTimer();
     accepting = false;
     if (phase === "podium") return showBoard(true);
@@ -664,6 +693,7 @@
 
   document.addEventListener("keydown", function (e) {
     if (e.target && /INPUT|TEXTAREA/.test(e.target.tagName)) return;
+    if (e.repeat) return;            // a held key must not blow through screens
     var k = e.key.toLowerCase();
     if (e.key === " " || e.key === "ArrowRight" || e.key === "Enter") { e.preventDefault(); next(); }
     else if (e.key === "ArrowLeft") { e.preventDefault(); back(); }

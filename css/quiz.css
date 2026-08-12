@@ -325,8 +325,33 @@ body {
 .answered-count { font-size: 15px; font-weight: 800; color: var(--muted); }
 .answered-count b { color: var(--bp-yellow); font-size: 21px; font-variant-numeric: tabular-nums; }
 
+/* the answer, said out loud rather than implied by a green border */
+.answerline {
+  display: flex; align-items: center; gap: 16px;
+  margin-top: 20px; padding: 14px 20px;
+  border-radius: 14px;
+  border: 1px solid rgba(61, 190, 123, 0.5);
+  background: rgba(61, 190, 123, 0.14);
+  animation: pop 0.4s cubic-bezier(0.2, 0.9, 0.2, 1) both;
+  flex: 0 0 auto;
+}
+.answerline .k {
+  width: 38px; height: 38px; flex: 0 0 auto;
+  display: grid; place-items: center; border-radius: 10px;
+  background: var(--good); color: #04140a;
+  font-family: var(--disp); font-size: 17px; font-weight: 800;
+}
+.answerline .lab {
+  font-family: var(--mono); font-size: 10.5px; letter-spacing: 0.18em;
+  text-transform: uppercase; color: var(--good); font-weight: 600;
+}
+.answerline .val {
+  font-family: var(--disp); font-size: clamp(19px, 1.9vw, 27px);
+  font-weight: 800; letter-spacing: -0.02em;
+}
+
 .why {
-  margin-top: 22px;
+  margin-top: 14px;
   padding: 18px 22px;
   border-left: 3px solid var(--good);
   background: rgba(33, 194, 107, 0.07);

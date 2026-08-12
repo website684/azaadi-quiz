@@ -64,8 +64,11 @@ links). `GET /healthz` returns a JSON heartbeat for uptime checks.
    type a name, and land in the lobby. The lobby shows a live count as they join.
 3. When the room has settled, hit **Start the quiz**.
 4. For each question: the timer runs 30s, or the host can cut it short. Once *everyone*
-   connected has answered, it auto-reveals — no waiting on stragglers.
-5. After the reveal, advance to the leaderboard, then on to the next question.
+   connected has answered, **the answer reveals itself automatically** — no waiting on
+   stragglers, and no keypress needed.
+5. The answer stays up until you advance. It is held on screen for ~2 seconds so a stray
+   keypress can't skip it; the footer says "Showing the answer — hold on…" while held.
+   Then advance to the leaderboard, and on to the next question.
 6. After Q24 you get the podium, with confetti.
 
 ### Host controls
@@ -79,6 +82,9 @@ links). `GET /healthz` returns a JSON heartbeat for uptime checks.
 | `F` | Fullscreen |
 
 The two buttons at bottom-right do the same as `Space` and `←`.
+
+**Don't hold the key down.** Advances are debounced and keyboard auto-repeat is ignored, so
+a held `Space` no longer skips the answer — but a deliberate double-press still advances twice.
 
 ## Scoring
 

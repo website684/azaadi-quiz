@@ -50,16 +50,32 @@
 
   /* h: { onUp, onDown, onStatus(state,txt), onReady(info), onMsg(data, from),
           onPeerOpen(id), onPeerClose(id), onHostHere, onHostGone } */
+  /* Reconnect delays. The first two are near-instant because most drops are
+     a phone radio sleeping or a proxy recycling an idle socket, and those come
+     straight back. Earlier this backed off from 800ms upward, which is why a
+     blip cost 10-12 seconds. */
+  var BACKOFF = [250, 600, 1200, 2000, 3000, 5000];
+  var BEAT_MS = 15000;      // app-level heartbeat
+  var SILENT_MS = 40000;    // no traffic at all for this long => assume dead
+
   function open(role, room, h) {
     var ws = null, gen = 0, tries = 0, timer = null, dead = false, up = false;
+    var beat = null, watch = null, lastRecv = 0;
+    var outbox = [];          // messages composed while the socket was down
     var bad = misconfigured();
 
     function status(s, t) { if (h.onStatus) h.onStatus(s, t); }
 
     if (bad) { status("err", bad); return api(); }
 
+    function stopTimers() {
+      if (beat) { clearInterval(beat); beat = null; }
+      if (watch) { clearInterval(watch); watch = null; }
+    }
+
     function connect() {
       clearTimeout(timer);
+      stopTimers();
       var myGen = ++gen;
       up = false;
       if (ws) { try { ws.onclose = null; ws.close(); } catch (e) {} }
@@ -71,13 +87,36 @@
       ws.onopen = function () {
         if (myGen !== gen) return;
         tries = 0; up = true;
+        lastRecv = Date.now();
+
+        /* Keep the path warm. A proxy that sees no traffic will drop a
+           WebSocket, and protocol-level pings from the server alone do not
+           always survive the trip. */
+        beat = setInterval(function () {
+          if (myGen !== gen) return;
+          raw({ t: "ping" });
+        }, BEAT_MS);
+
+        /* A sleeping phone often never gets an onclose. If nothing has
+           arrived in a while, stop trusting the socket and rebuild. */
+        watch = setInterval(function () {
+          if (myGen !== gen) return;
+          if (Date.now() - lastRecv > SILENT_MS) { connect(); }
+        }, 5000);
+
+        // anything the player tapped while we were down goes now
+        var pending = outbox.splice(0, outbox.length);
+        pending.forEach(raw);
+
         if (h.onUp) h.onUp();
       };
 
       ws.onmessage = function (ev) {
         if (myGen !== gen) return;
+        lastRecv = Date.now();
         var m;
         try { m = JSON.parse(ev.data); } catch (e) { return; }
+        if (m.t === "pong") return;
         if (m.t === "ready") { status("ok", "connected"); if (h.onReady) h.onReady(m); return; }
         if (m.t === "msg") { if (h.onMsg) h.onMsg(m.data, m.from); return; }
         if (m.t === "peer-open") { if (h.onPeerOpen) h.onPeerOpen(m.from); return; }
@@ -91,6 +130,7 @@
       ws.onclose = function () {
         if (myGen !== gen || dead) return;
         up = false;
+        stopTimers();
         if (h.onDown) h.onDown();
         retry();
       };
@@ -101,8 +141,9 @@
     function retry() {
       if (dead) return;
       clearTimeout(timer);
+      var wait = BACKOFF[Math.min(tries, BACKOFF.length - 1)];
       tries++;
-      timer = setTimeout(connect, Math.min(800 + tries * 600, 5000));
+      timer = setTimeout(connect, wait);
     }
 
     function raw(obj) {
@@ -115,13 +156,21 @@
     function api() {
       return {
         isUp: function () { return up; },
-        // player → host
-        send: function (data) { return raw({ data: data }); },
+        /* player → host. If the socket is down the message is queued and
+           flushed on reconnect, so a tap during a blip is not lost silently. */
+        send: function (data) {
+          if (raw({ data: data })) return true;
+          outbox.push({ data: data });
+          return false;
+        },
         // host → one phone / everyone
         to: function (id, data) { return raw({ to: id, data: data }); },
         broadcast: function (data) { return raw({ broadcast: true, data: data }); },
         reconnect: function () { tries = 0; dead = false; connect(); },
-        close: function () { dead = true; clearTimeout(timer); if (ws) try { ws.close(); } catch (e) {} }
+        close: function () {
+          dead = true; clearTimeout(timer); stopTimers();
+          if (ws) try { ws.close(); } catch (e) {}
+        }
       };
     }
 

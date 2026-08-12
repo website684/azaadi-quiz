@@ -131,6 +131,11 @@ wss.on("connection", (ws, req) => {
     const r = rooms.get(ws.room);
     if (!r) return;
 
+    /* Heartbeat. Clients send this every 15s so proxies see traffic and
+       don't recycle an idle socket; it is answered here and never forwarded
+       into the game. */
+    if (m.t === "ping") { say(ws, { t: "pong" }); return; }
+
     if (ws.role === "player") {
       // Everything a phone says goes to the host, tagged with who said it.
       say(r.host, { t: "msg", from: ws.cid, data: m.data });
@@ -162,14 +167,15 @@ wss.on("connection", (ws, req) => {
 
 /* Drop sockets that have gone silent — phones that slept or lost signal
    often never send a close frame, and the host would keep counting them
-   as present while waiting for their answer. */
+   as present while waiting for their answer. Ping often enough that hosting
+   proxies never see the connection as idle. */
 setInterval(() => {
   for (const ws of wss.clients) {
     if (ws.isAlive === false) { try { ws.terminate(); } catch (e) {} continue; }
     ws.isAlive = false;
     try { ws.ping(); } catch (e) {}
   }
-}, 20000);
+}, 15000);
 
 function log(msg) {
   console.log(new Date().toISOString().slice(11, 19) + "  " + msg);

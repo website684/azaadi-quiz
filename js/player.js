@@ -28,6 +28,7 @@
   var link = null, joined = false;
   var linked = false;      // relay reachable and host present
   var wantsIn = false;     // name entered, waiting for the link to send it
+  var lostTimer = null;    // grace period before crying "lost the room"
   var current = null, locked = null, tick = null;
   var retryTimer = null, retries = 0;
 
@@ -93,6 +94,7 @@
       onReady: function (info) {
         linked = true;
         retries = 0;
+        recovered();
         if (info.hostPresent) {
           if (joined || wantsIn || myName) flushJoin();
           if (!joined) status("ok", "connected to room " + room + " — enter your name");
@@ -104,6 +106,7 @@
       // The host screen came online after us — send the queued name now.
       onHostHere: function () {
         linked = true;
+        recovered();
         if (joined || wantsIn || myName) flushJoin();
         if (!joined) status("ok", "connected to room " + room + " — enter your name");
       },
@@ -123,10 +126,21 @@
     });
   }
 
+  /* Most drops come straight back. Showing a full-screen "lost the room"
+     for a one-second blip made the quiz feel broken, so hold it back for a
+     moment; if we reconnect inside that window the player sees nothing. */
   function dropped(msg) {
-    if (!joined) return;
-    $("lostP").textContent = msg + ". Your score is safe — reconnecting now.";
-    show("pLost");
+    if (!joined || lostTimer) return;
+    lostTimer = setTimeout(function () {
+      lostTimer = null;
+      if (link && link.isUp()) return;         // already back
+      $("lostP").textContent = msg + ". Your score is safe — reconnecting now.";
+      show("pLost");
+    }, 2500);
+  }
+
+  function recovered() {
+    if (lostTimer) { clearTimeout(lostTimer); lostTimer = null; }
   }
 
   /* ===========================================================
