@@ -377,6 +377,102 @@ window.QUIZ = {
           o: ["The Ganges river dolphin", "The Olive Ridley turtle", "The Indian mackerel", "The mugger crocodile"],
           a: 0,
           why: "The Ganges river dolphin, declared in 2009. It is functionally blind and navigates entirely by echolocation."
+        },
+        {
+          q: "India is the only country on Earth where two particular big cats both live in the wild. Which?",
+          o: ["Lions and tigers", "Cheetahs and leopards", "Jaguars and tigers", "Snow leopards and lions"],
+          a: 0,
+          why: "Asiatic lions in Gir, tigers almost everywhere else. Nowhere else on the planet has wild populations of both."
+        },
+        {
+          q: "Until the early 1700s, India was the world's only source of one luxury. Which?",
+          o: ["Diamonds", "Silk", "Gold", "Pearls"],
+          a: 0,
+          why: "Every diamond in the world came from India — mostly Golconda — until Brazil's finds in the 1720s. The Koh-i-Noor is a Golconda stone."
+        },
+        {
+          q: "The world's longest railway platform is in which state?",
+          o: ["Uttar Pradesh", "Karnataka", "West Bengal", "Maharashtra"],
+          a: 1,
+          why: "Hubballi, Karnataka — 1,507 metres, certified by Guinness in 2023. It took the record from Gorakhpur."
+        },
+        {
+          q: "India has a floating post office. Where?",
+          o: ["Dal Lake, Srinagar", "Kerala's backwaters", "Chilika Lake, Odisha", "Loktak Lake, Manipur"],
+          a: 0,
+          why: "On a houseboat on Dal Lake since 2011. It has its own postmark, which is the entire reason tourists queue there."
+        },
+        {
+          q: "Who designed the ₹ rupee symbol?",
+          o: ["An RBI committee", "A professor who won a public competition", "A British-era mint designer", "A Bollywood art director"],
+          a: 1,
+          why: "D. Udaya Kumar won an open national competition in 2010. It blends the Devanagari 'र' with a Roman 'R' — and the two lines nod to the tricolour."
+        },
+        {
+          q: "The world's highest railway bridge opened in India in 2025. What does it beat for height?",
+          o: ["The Eiffel Tower", "The Qutub Minar", "The Statue of Unity", "Big Ben"],
+          a: 0,
+          why: "The Chenab bridge in Jammu & Kashmir stands 359 m above the river — the Eiffel Tower is 330 m."
+        },
+        {
+          q: "Which is the wettest inhabited place on Earth?",
+          o: ["Mawsynram, Meghalaya", "Agumbe, Karnataka", "Munnar, Kerala", "Pasighat, Arunachal"],
+          a: 0,
+          why: "Mawsynram gets close to 12,000 mm of rain a year. Neighbouring Cherrapunji used to hold the title and still argues about it."
+        },
+        {
+          q: "India spans about 3,000 km east to west. How many time zones does it use?",
+          o: ["One", "Two", "Three", "Four"],
+          a: 0,
+          why: "One, and it's offset by half an hour — UTC+5:30. Sunrise in Arunachal comes nearly two hours before Gujarat, on the same clock."
+        },
+        {
+          q: "The English word “juggernaut” comes from which Indian source?",
+          o: ["Lord Jagannath's temple chariot", "A Mughal siege engine", "A Marathi word for storm", "A Tamil word for elephant"],
+          a: 0,
+          why: "From the enormous chariot pulled through Puri at the Rath Yatra — so unstoppable that English borrowed it as a word for anything you can't halt."
+        },
+        {
+          q: "In 1980 Shakuntala Devi did something in 28 seconds that earned her a Guinness record. What?",
+          o: ["Multiplied two 13-digit numbers in her head", "Recited 10,000 digits of pi", "Solved a Rubik's cube blindfolded", "Named every Indian railway station"],
+          a: 0,
+          why: "She multiplied two random 13-digit numbers correctly in 28 seconds — faster than the UNIVAC computer she was tested against. They called her the Human Computer."
+        },
+        {
+          q: "The world's largest cricket stadium, seating about 132,000, is in which city?",
+          o: ["Ahmedabad", "Kolkata", "Mumbai", "Chennai"],
+          a: 0,
+          why: "The Narendra Modi Stadium in Ahmedabad. Eden Gardens, long the biggest, now holds about 66,000 — half as many."
+        },
+        {
+          q: "India's army holds a distinction no other large military does. What?",
+          o: ["It is the world's largest volunteer army", "It has never lost a war", "It is entirely mechanised", "It has the youngest average age"],
+          a: 0,
+          why: "The largest all-volunteer force on Earth — India has never needed conscription. It also holds the world's highest battlefield, the Siachen Glacier."
+        },
+        {
+          q: "India makes more of one medical product than any other country. What?",
+          o: ["Vaccines", "MRI machines", "Insulin pumps", "Surgical robots"],
+          a: 0,
+          why: "Vaccines by volume — roughly 60% of the world's supply. The Serum Institute in Pune alone makes over a billion doses a year."
+        },
+        {
+          q: "The Great Banyan tree near Kolkata is odd for which reason?",
+          o: ["It has no main trunk", "It flowers once a century", "It grows underwater", "It changes colour yearly"],
+          a: 0,
+          why: "Its main trunk was removed after disease in 1925, so it survives entirely on aerial roots — one tree sprawling over 3.5 acres, mistaken for a forest."
+        },
+        {
+          q: "Roughly what share of the world's mangoes does India grow?",
+          o: ["About 10%", "About 25%", "About half", "About 80%"],
+          a: 2,
+          why: "About half of every mango on Earth. It's also the national fruit, and Alphonso alone has a protected GI tag."
+        },
+        {
+          q: "Asia's cleanest village is in which state?",
+          o: ["Meghalaya", "Kerala", "Sikkim", "Goa"],
+          a: 0,
+          why: "Mawlynnong in Meghalaya — bamboo dustbins on every path, children sweeping as a civic duty, and a total ban on plastic."
         }
       ]
     }
